@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pv-power-forecast"
+version = "1.0.0"
+description = "光伏功率预测平台（公开再分析气象 + 物理参考功率基准，持续法/线性/随机森林/梯度提升对比）"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.1,<4",
+    "matplotlib>=3.8,<4",
+    "openpyxl>=3.1,<4",
+    "scikit-learn>=1.4,<2",
+    "threadpoolctl>=3.2,<4",
+    "plotly>=5.20,<7",
+    "streamlit>=1.40,<2",
+]
+
+[tool.setuptools.packages.find]
+include = ["pv_forecast*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: Streamlit AppTest full UI integration tests (run by default in full pytest).",
+]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:sklearn.*",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

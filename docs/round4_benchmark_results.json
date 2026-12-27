@@ -1,0 +1,57 @@
+{
+  "data_label": "分位数矩阵由固定种子随机生成并单调排序（合成演示分位数，非真实电站预测）；计时与差异为实跑结果",
+  "env": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "logical_cpus": 16,
+    "numpy": "2.4.6",
+    "measured_at": "2026-12-27T14:29:38+08:00",
+    "thread_env": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": null
+    },
+    "numba": "0.68.1"
+  },
+  "shape": [
+    300,
+    19
+  ],
+  "n_grid": 2001,
+  "cdf": {
+    "label": "quantile_cdf_values（300×19，n_grid 不适用）",
+    "legacy_runs_s": [
+      0.003137499967124313,
+      0.002550099976360798,
+      0.001796900003682822
+    ],
+    "legacy_median_s": 0.002550099976360798,
+    "new_runs_s": [
+      0.0009292000322602689,
+      0.0008214999688789248,
+      0.0009548999951221049
+    ],
+    "new_median_s": 0.0009292000322602689,
+    "speedup": 2.744403667483424,
+    "max_abs_diff": 0.0,
+    "bit_exact": true
+  },
+  "ead": {
+    "label": "expected_abs_deviation_survival_integral（n_grid=2001）",
+    "legacy_runs_s": [
+      9.812888400047086,
+      10.704655700013973,
+      10.77734099997906
+    ],
+    "legacy_median_s": 10.704655700013973,
+    "new_runs_s": [
+      0.03397930000210181,
+      0.03291090001584962,
+      0.03302090003853664
+    ],
+    "new_median_s": 0.03302090003853664,
+    "speedup": 324.1781928270046,
+    "max_abs_diff": 0.0,
+    "bit_exact": true
+  }
+}

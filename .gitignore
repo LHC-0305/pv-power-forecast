@@ -1,0 +1,33 @@
+# Python & tooling caches
+.coverage
+.coverage.*
+coverage*.json
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets & private inputs (never commit)
+.env
+.streamlit/secrets.toml
+data/raw/
+data/private/
+
+# Generated runtime/example outputs (regenerate via scripts/ and examples/)
+data/generated/
+examples/output/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,41 @@
+{
+  "data_label": "公开再分析气象数据（非本站实测、非第三方私有数据）",
+  "source_name": "Open-Meteo Historical Weather API (ERA5 / ERA5-Land reanalysis archive)",
+  "api_url": "https://archive-api.open-meteo.com/v1/archive?latitude=39.9&longitude=116.4&start_date=2022-01-01&end_date=2024-12-31&hourly=temperature_2m,relative_humidity_2m,shortwave_radiation,direct_normal_irradiance,diffuse_radiation,wind_speed_10m,cloudcover&timezone=Asia%2FShanghai",
+  "api_docs": "https://open-meteo.com/en/docs/historical-weather-api",
+  "license_terms_url": "https://open-meteo.com/en/terms",
+  "license": "CC BY 4.0 (按 Open-Meteo 服务条款公开数据署名要求标注)",
+  "attribution": "Weather data by Open-Meteo.com",
+  "city": "北京",
+  "latitude": 39.9,
+  "longitude": 116.4,
+  "timezone": "Asia/Shanghai",
+  "utc_offset_seconds": 28800,
+  "start_date": "2022-01-01",
+  "end_date": "2024-12-31",
+  "rows": 26304,
+  "columns": [
+    "timestamp",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "shortwave_radiation",
+    "direct_normal_irradiance",
+    "diffuse_radiation",
+    "wind_speed_10m",
+    "cloudcover"
+  ],
+  "units": {
+    "timestamp": "本地时间 ISO（Asia/Shanghai, UTC+8）",
+    "temperature_2m": "°C",
+    "relative_humidity_2m": "%",
+    "shortwave_radiation": "W/m²（前一小时平均瞬时辐照度）",
+    "direct_normal_irradiance": "W/m²",
+    "diffuse_radiation": "W/m²",
+    "wind_speed_10m": "km/h（Open-Meteo 默认单位，代码内转换为 m/s 并注明）",
+    "cloudcover": "%"
+  },
+  "missing_cells": 0,
+  "retrieved_at_utc": "2026-12-25T08:26:00+00:00",
+  "csv_sha256": "70e1305c1566067b6ea4c982301230b02e4b7b5a614b578d39e135490c873fd3",
+  "file_name": "open_meteo_beijing_2022_2024.csv"
+}

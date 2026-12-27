@@ -1,0 +1,33 @@
+MIT License
+
+Copyright (c) 2026 pv-power-forecast contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Data attribution notice (separate from code license):
+Two bundled public weather snapshots under data/public/ come from Open-Meteo:
+(1) Previous Model Runs API (JMA GSM 24h-ahead forecast, *_previous_day1 fields), and
+(2) Historical Weather API (ERA5 reanalysis actual weather).
+Both are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+attribution: "Weather data by Open-Meteo.com". Open-Meteo free API terms restrict
+free API usage to non-commercial purposes; offline snapshot redistribution with
+attribution under CC BY 4.0 still applies. This project is a non-commercial open-source
+engineering demonstration.

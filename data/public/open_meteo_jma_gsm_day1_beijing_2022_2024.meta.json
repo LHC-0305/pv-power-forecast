@@ -1,0 +1,43 @@
+{
+  "data_label": "公开数值天气预报（NWP）数据：JMA GSM 全球模式提前 1 天预报（非实测、非再分析）",
+  "source_name": "Open-Meteo Previous Model Runs API (model=jma_gsm, JMA GSM Global Spectral Model)",
+  "lead_time_convention": "变量后缀 _previous_day1 按 Open-Meteo 官方文档定义为“有效时间前 24 小时作出的预报值”（逐时固定 24h 提前量偏移）",
+  "api_url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=39.9&longitude=116.4&start_date=2022-01-01&end_date=2024-12-31&hourly=temperature_2m_previous_day1,relative_humidity_2m_previous_day1,wind_speed_10m_previous_day1,cloudcover_previous_day1&models=jma_gsm&timezone=Asia%2FShanghai",
+  "api_docs": "https://open-meteo.com/en/docs/previous-runs-api",
+  "model": "jma_gsm (JMA Global Spectral Model, 日本气象厅全球谱模式)",
+  "license_terms_url": "https://open-meteo.com/en/terms",
+  "license": "CC BY 4.0 (Open-Meteo 署名要求；免费 API 条款限非商业用途，离线公开快照按 CC BY 4.0 署名)",
+  "attribution": "Weather data by Open-Meteo.com",
+  "city": "北京",
+  "latitude": 39.9,
+  "longitude": 116.4,
+  "timezone": "Asia/Shanghai",
+  "start_date": "2022-01-01",
+  "end_date": "2024-12-31",
+  "rows": 26304,
+  "columns": [
+    "timestamp",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "cloudcover"
+  ],
+  "renamed_from_api_columns": {
+    "temperature_2m": "temperature_2m_previous_day1",
+    "relative_humidity_2m": "relative_humidity_2m_previous_day1",
+    "wind_speed_10m": "wind_speed_10m_previous_day1",
+    "cloudcover": "cloudcover_previous_day1"
+  },
+  "units": {
+    "timestamp": "本地时间 ISO（Asia/Shanghai, UTC+8）",
+    "temperature_2m": "°C（24h 前预报值）",
+    "relative_humidity_2m": "%（24h 前预报值）",
+    "wind_speed_10m": "km/h（24h 前预报值，特征工程内 ×1/3.6 转 m/s）",
+    "cloudcover": "%（24h 前预报云量）"
+  },
+  "missing_cells": 0,
+  "note_on_missing_variables": "已实测 jma_gsm 的 shortwave_radiation_previous_day1 / direct_normal_irradiance_previous_day1 / diffuse_radiation_previous_day1 在 2022–2024 全部为空（26,304/26,304 为 null），故不纳入本快照，也不做任何插值编造；模型输入不使用 NWP 辐射字段，改用 NWP 云量/温湿度/风速 + 天文几何特征。",
+  "retrieved_at_utc": "2026-12-25T14:04:05.559422+00:00",
+  "csv_sha256": "b25f55d245f73d14d590d8c66b991966adc302bd3a22a17ece3f92530585294c",
+  "file_name": "open_meteo_jma_gsm_day1_beijing_2022_2024.csv"
+}
