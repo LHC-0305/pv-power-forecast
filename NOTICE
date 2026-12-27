@@ -1,0 +1,12 @@
+Third-party data attribution (not part of the MIT software license)
+=======================================================================
+
+Data attribution notice (separate from code license):
+Two bundled public weather snapshots under data/public/ come from Open-Meteo:
+(1) Previous Model Runs API (JMA GSM 24h-ahead forecast, *_previous_day1 fields), and
+(2) Historical Weather API (ERA5 reanalysis actual weather).
+Both are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+attribution: "Weather data by Open-Meteo.com". Open-Meteo free API terms restrict
+free API usage to non-commercial purposes; offline snapshot redistribution with
+attribution under CC BY 4.0 still applies. This project is a non-commercial open-source
+engineering demonstration.

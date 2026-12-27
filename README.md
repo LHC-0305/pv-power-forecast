@@ -2,7 +2,7 @@
 
 <!-- TECH_OVERVIEW_CARD_START -->
 > **项目技术概览**：光伏功率点预测 + 分位数/保形预测区间校准 + 滚动回测与高分位触发的爬坡预警。
-> 纯软件决策工具，核心计算与 Streamlit 界面严格分离，内置数据为**合成/示例演示数据**（非现场实测或真实出清），README 数字与 `docs/` JSON 快照和代码输出同源。
+> 纯软件决策工具，核心计算与 Streamlit 界面严格分离；气象来自公开气象数据，负荷/电价/功率目标为标注的演示设定（非现场实测或真实出清），README 数字与 `docs/` JSON 快照和代码输出同源。
 
 [![CI](https://github.com/LHC-0305/pv-power-forecast/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LHC-0305/pv-power-forecast/actions/workflows/ci.yml)
 
