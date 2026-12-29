@@ -23,7 +23,8 @@
         "sha256": "b25f55d245f73d14d590d8c66b991966adc302bd3a22a17ece3f92530585294c",
         "rel_csv": "data/public/open_meteo_jma_gsm_day1_beijing_2022_2024.csv",
         "meta_json": "data/public/open_meteo_jma_gsm_day1_beijing_2022_2024.meta.json"
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "openmeteo_era5_archive_snapshot",
@@ -44,7 +45,8 @@
         "sha256": "70e1305c1566067b6ea4c982301230b02e4b7b5a614b578d39e135490c873fd3",
         "rel_csv": "data/public/open_meteo_beijing_2022_2024.csv",
         "meta_json": "data/public/open_meteo_beijing_2022_2024.meta.json"
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "pv_target_physics_reference",
@@ -53,13 +55,15 @@
       "value": null,
       "unit": "",
       "source_org": "本仓物理功率模型（pv_forecast/physics.py 与 data.py）",
-      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "url": "https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md",
       "version_or_date": "v0.1.0 当前公开版本口径",
       "license": "MIT License（物理模型计算结果，非电站实测 SCADA 数据）",
       "download_method": "代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训",
       "verification_status": "演示参数",
       "used_in_model": true,
-      "evidence_note": "明确口径组合：气象输入为 100% 公开真实气象产品快照，功率目标为物理模型参考值（非 SCADA 实测）。因此基准指标衡量的是对物理模型参考功率的预测能力，不能直接宣称为真实电站 SCADA 预测精度（属模型演示功率口径说明）。"
+      "evidence_note": "明确口径组合：气象输入为 100% 公开真实气象产品快照，功率目标为物理模型参考值（非 SCADA 实测）。因此基准指标衡量的是对物理模型参考功率的预测能力，不能直接宣称为真实电站 SCADA 预测精度（属模型演示功率口径说明）。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "pvdaq_official_scada_ccby",
@@ -69,12 +73,14 @@
       "unit": "数据集 DOI",
       "source_org": "NREL（美国国家可再生能源实验室）/ OEDI 开放能源数据计划",
       "url": "https://data.openei.org/submissions/4568",
-      "version_or_date": "2021-12-21 发布于 OEDI（DOI 版本）",
-      "license": "官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名）",
-      "download_method": "从 OEDI 页面或 DOI 下载公开 CSV/元数据，清洗为模板格式后用本仓“上传 CSV 重训”功能评估",
+      "version_or_date": "2021-12-21 发布，2025-07-31 更新（DOI 10.25984/1846021）",
+      "license": "CC BY 4.0（官方数据集详情页顶部标注 Publicly accessible，其挂载文字为 \"License\" 的超链接锚点 <a> 的 href 属性值直链 https://creativecommons.org/licenses/by/4.0/ ，旁附 CC BY 图标）",
+      "download_method": "在线打开 OEDI 官方提交详情页 https://data.openei.org/submissions/4568 ，在页面文件列表区点击对应附件下载链接（5 个 NREL 光伏电站 SCADA 数据集附件，DOI 10.25984/1846021）",
       "verification_status": "已复核",
       "used_in_model": false,
-      "evidence_note": "本次直接打开 data.openei.org/submissions/4568 官方页核实 License 指向 creativecommons.org/licenses/by/4.0/，DOI 10.25984/1846021。本仓为保持离线一键复现未把大体积外部实测集打包进基准模型，仅作真实 SCADA 外部验证推荐源。"
+      "evidence_note": "已在官方原页 https://data.openei.org/submissions/4568 核到顶部 'Publicly accessible' 状态标签；该页文字为 'License' 的锚点链接 <link href=\"https://creativecommons.org/licenses/by/4.0/\" text=\"License\" /> 与 CC BY 图标指向 CC BY 4.0 官方许可文本（纯文本抽取器有时只抽取锚文本 'License' 而不显示 href URL，故特此注明可按 href 属性核验）。外部推荐候选源，未混入本仓当前光伏功率预测基准训练集。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "wcpd_noncommercial_license_pending",
@@ -89,7 +95,9 @@
       "download_method": "仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据",
       "verification_status": "待核验",
       "used_in_model": false,
-      "evidence_note": "数据包风险清单记录其许可为 CC BY-NC-SA 4.0（含 NC 非商业与 SA 相同方式共享义务），并提示其与第三方 CC BY 数据存在许可冲突线索；本次 web_fetch 访问官网下载/许可页被访问策略拦截，未能直接读到官方许可原文，故按红线保持待核验、不进入基准模型（used_in_model=False）。非商业（NC）数据禁止直接用于商业咨询或商业产品，本仓亦不分发、不内置其原始数据。"
+      "evidence_note": "数据包风险清单记录其许可为 CC BY-NC-SA 4.0（含 NC 非商业与 SA 相同方式共享义务），并提示其与第三方 CC BY 数据存在许可冲突线索；本次 web_fetch 访问官网下载/许可页被访问策略拦截，未能直接读到官方许可原文，故按红线保持待核验、不进入基准模型（used_in_model=False）。非商业（NC）数据禁止直接用于商业咨询或商业产品，本仓亦不分发、不内置其原始数据。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "hand_physics_clear_sky_86kw",
@@ -98,7 +106,7 @@
       "value": 86.0,
       "unit": "kW",
       "source_org": "pv_forecast.physics.clean_physics_ac_power_kw",
-      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "url": "https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md",
       "version_or_date": "v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14）",
       "license": "MIT License（纯物理手算算例）",
       "download_method": "关闭 perturbation 后调用 clean_physics_ac_power_kw",
@@ -110,7 +118,8 @@
         "temp_air_c": -6.25,
         "t_cell_c": 25.0,
         "p_ac_kw": 86.0
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "hand_split_hour_conservation",
@@ -119,7 +128,7 @@
       "value": 17520,
       "unit": "小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）",
       "source_org": "split_time_series 实跑切分掩码",
-      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "url": "https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md",
       "version_or_date": "v0.1.0 当前默认切分比例",
       "license": "MIT License（切分对账）",
       "download_method": "split_time_series 掩码计数求和",
@@ -135,6 +144,34 @@
         "train_mean_kw": 15.361,
         "val_mean_kw": 13.989,
         "test_mean_kw": 14.782
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "negative_result_cqr_daytime_undercoverage",
+      "name": "负结果记录：朴素全局 CQR 被夜间零点钉住，白天 PICP 欠覆盖 85.318%（目标 90%）",
+      "metric_or_scope": "未校准区间白天 PICP 85.318%（精确 85.3176%，总体 PICP 92.657% 掩盖白天缺口 4.682 pp）；朴素全局 CQR 校准偏移量 δ = 0.0000 kW，白天 PICP 仍为 85.318% 完全无改善；改用昼/夜分组 CQR 后白天 PICP 恢复至 91.805%",
+      "value": 85.318,
+      "unit": "%（白天区间覆盖率 PICP，标称目标 90%）",
+      "source_org": "本仓光伏功率预测共形校准基准实跑（模型输出结果）",
+      "url": "https://github.com/LHC-0305/pv-power-forecast/blob/main/docs/benchmark_results.json",
+      "version_or_date": "当前版本冻结基准结果（docs/benchmark_results.json 之 advanced 段，与 README 7 节数值一致）",
+      "license": "MIT License（模型演示口径基准负结果记录）",
+      "download_method": "仓内文件 docs/benchmark_results.json 的 advanced.raw.interval_table 与 advanced.formatted；离线核验 python3 scripts/export_readme_figures.py --check（或重跑 scripts/ 下对应基准导出脚本）",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "is_point_in_time": false,
+      "evidence_note": "（演示基准下的模型实测负结果）负结果原因（非定义性同义反复）：光伏出力夜间恒为 0，混入夜间零点的全局共形校准分位数偏移量被钉在 δ=0.0000 kW，无法修正白天分位数低估偏差，导致标称 90% 区间在白天实际只覆盖 85.318%（欠覆盖 4.682 pp）；这是典型的混合分布校准失效负案例，解释了为何本模型默认采用昼/夜分组 CQR。",
+      "model_values": {
+        "nominal_coverage_pct": 90.0,
+        "raw_day_picp_exact": 85.3175506487594,
+        "raw_overall_picp_exact": 92.65710382513662,
+        "raw_day_picp_shortfall_pp": -4.6824493512406065,
+        "naive_global_cqr_delta_kw": 0.0,
+        "naive_global_cqr_day_picp_exact": 85.3175506487594,
+        "daylight_group_cqr_day_picp_exact": 91.80514454814478,
+        "readme_display_day_picp": "85.318",
+        "readme_display_group_cqr_picp": "91.805"
       }
     }
   ]

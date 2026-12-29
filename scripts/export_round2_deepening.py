@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 P2 第二轮深化：逐分位条件校准/PIT 诊断 + 直接爬坡分布概率预警跃迁实测图与 README 区块。
+"""导出深化模块：逐分位条件校准/PIT 诊断 + 直接爬坡分布概率预警跃迁实测图与 README 区块。
 
 用法：
     python scripts/export_round2_deepening.py          # 实时重算并写出 PNG / JSON / README ROUND2 区块
@@ -88,7 +88,7 @@ def md_table(rows: list[dict], cols: list[str], digits: int = 4) -> str:
 
 
 def render_section_md(raw: dict) -> str:
-    """由实测 raw 生成 README 第二轮深化区块（数字全部由计算结果格式化）。"""
+    """由实测 raw 生成 README 深化模块区块（数字全部由计算结果格式化）。"""
     cal = raw["calibration_summary"]
     rel = raw["reliability_table"]
     ramp = raw["ramp_table"]
@@ -123,7 +123,7 @@ def render_section_md(raw: dict) -> str:
     alpha = raw["best_ensemble_alpha"]
 
     return f"""
-### 第二轮方法深化：多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
+### 多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
 
 > 数据口径与上一轮一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 {cal["n_daytime_test"]} h，白天零值占比 {cal["daytime_zero_target_share_pct"]:.2f}%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
 
@@ -518,7 +518,7 @@ def export() -> None:
         for p in problems:
             print("[FAIL]", p)
         raise SystemExit(2)
-    print("[OK] P2 第二轮深化基准导出并校验通过：07/08 PNG + docs/round2_results.json + README ROUND2 区块。")
+    print("[OK] 深化模块基准导出并校验通过：07/08 PNG + docs/round2_results.json + README ROUND2 区块。")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -317,11 +317,12 @@ pv-power-forecast/
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | JMA GSM 日前数值天气预报公开快照（模型 NWP 输入） | Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）（26304 小时（2022-01-01 至 2024-12-31 含闰年2月29日）） | 2022-01-01 至 2024-12-31（固定版本快照） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/previous-runs-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希；重新下载见脚本参数 |
 | ERA5 再分析气象公开快照（历史气象/参考输入） | Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%（26304 小时（2022-01-01 至 2024-12-31）） | 2022-01-01 至 2024-12-31（北京 39.9N, 116.4E） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/historical-weather-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希 |
-| 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast) | 代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训 |
-| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布于 OEDI（DOI 版本） | 官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) | 从 OEDI 页面或 DOI 下载公开 CSV/元数据，清洗为模板格式后用本仓“上传 CSV 重训”功能评估 |
+| 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | 代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训 |
+| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布，2025-07-31 更新（DOI 10.25984/1846021） | CC BY 4.0（官方数据集详情页顶部标注 Publicly accessible，其挂载文字为 "License" 的超链接锚点 <a> 的 href 属性值直链 https://creativecommons.org/licenses/by/4.0/ ，旁附 CC BY 图标） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) | 在线打开 OEDI 官方提交详情页 https://data.openei.org/submissions/4568 ，在页面文件列表区点击对应附件下载链接（5 个 NREL 光伏电站 SCADA 数据集附件，DOI 10.25984/1846021） |
 | WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示） | 外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束） | 许可条款以官网当前版本为准（本次未核到原页） | 非商业许可线索（风险清单记 CC BY-NC-SA 4.0，非商业且需相同方式共享；官网原页待核） | 待核验 | 否 | [原页](https://dkasolarcentre.com.au/historical-data/download) | 仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据 |
-| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) | 关闭 perturbation 后调用 clean_physics_ac_power_kw |
-| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（17520 小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) | split_time_series 掩码计数求和 |
+| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | 关闭 perturbation 后调用 clean_physics_ac_power_kw |
+| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（17520 小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | split_time_series 掩码计数求和 |
+| 负结果记录：朴素全局 CQR 被夜间零点钉住，白天 PICP 欠覆盖 85.318%（目标 90%） | 未校准区间白天 PICP 85.318%（精确 85.3176%，总体 PICP 92.657% 掩盖白天缺口 4.682 pp）；朴素全局 CQR 校准偏移量 δ = 0.0000 kW，白天 PICP 仍为 85.318% 完全无改善；改用昼/夜分组 CQR 后白天 PICP 恢复至 91.805%（85.318 %（白天区间覆盖率 PICP，标称目标 90%）） | 当前版本冻结基准结果（docs/benchmark_results.json 之 advanced 段，与 README 7 节数值一致） | MIT License（模型演示口径基准负结果记录） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/docs/benchmark_results.json) | 仓内文件 docs/benchmark_results.json 的 advanced.raw.interval_table 与 advanced.formatted；离线核验 python3 scripts/export_readme_figures.py --check（或重跑 scripts/ 下对应基准导出脚本） |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 8. 关键技术问题与口径说明（指标对应本仓库实跑输出）
@@ -434,7 +435,7 @@ python examples/run_probabilistic_demo.py             # 示例脚本：打印指
 <!-- ADVANCED_SECTION_END -->
 
 <!-- ROUND2_SECTION_START -->
-### 第二轮方法深化：多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
+### 多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
 
 > 数据口径与上一轮一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 4393 h，白天零值占比 0.43%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
 
