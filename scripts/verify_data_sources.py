@@ -1,6 +1,6 @@
 """数据来源表离线核验与 README 同源渲染脚本。
 
-本文件完全自包含，仅依赖 Python 标准库，CI 离线环境可直接运行：
+本文件 schema、元数据与 README 渲染使用 Python 标准库离线可运行；仓内数值对账扩展（`repo_extra_checks`）会导入仓内 `pv_forecast` 包及其运行依赖（含 scikit-learn 等 requirements 依赖），需在安装依赖的环境中执行 `--check`：
     python3 scripts/verify_data_sources.py --check            # 离线校验 schema、常量对账与 README 一致性
     python3 scripts/verify_data_sources.py --update-readme     # 幂等回写 README 来源表标记块
     python3 scripts/verify_data_sources.py --online           # 可选人工联网探测来源页 HTTP 状态（不写文件）
