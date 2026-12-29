@@ -603,7 +603,7 @@ def run_quantile_ramp_pit_benchmark(
         "reliability_table": rel_table,
         "calibration_summary": cal_summary,
         "ramp_table": ramp_table,
-        "crosscheck_p50_fixed_threshold_max_diff_vs_round1": float(crosscheck_diff),
+        "crosscheck_p50_fixed_threshold_max_diff_vs_baseline": float(crosscheck_diff),
         "test_detail": detail,
         "test_flags": test_flags,
         "offsets_daylight_cal": {str(k): float(v) for k, v in offsets.items()},

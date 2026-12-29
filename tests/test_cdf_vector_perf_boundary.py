@@ -1,4 +1,4 @@
-"""P2 Round-4 分位 CDF 与 E|X| 生存积分向量化对账测试。"""
+"""P2 cdf_vector 分位 CDF 与 E|X| 生存积分向量化对账测试。"""
 
 from __future__ import annotations
 
@@ -63,10 +63,10 @@ def test_ead_bounds_and_monotonicity():
         expected_abs_deviation_survival_integral(q, taus, 0.0, 5.0)
 
 
-def test_round4_benchmark_offline_check():
-    """export_round4_benchmark.py --check 离线返回码 0。"""
+def test_cdf_vector_benchmark_offline_check():
+    """export_cdf_vector_benchmark.py --check 离线返回码 0。"""
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/export_round4_benchmark.py"), "--check"],
+        [sys.executable, str(ROOT / "scripts/export_cdf_vector_benchmark.py"), "--check"],
         capture_output=True,
         text=True,
         timeout=60,

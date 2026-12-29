@@ -1,4 +1,4 @@
-"""Round-4 P2 分位数 CDF 与 E|X| 生存函数积分向量化基准（bit-exact 一致性核验）。"""
+"""cdf_vector P2 分位数 CDF 与 E|X| 生存函数积分向量化基准（bit-exact 一致性核验）。"""
 
 from __future__ import annotations  # noqa: E402
 
@@ -15,11 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-JSON_PATH = ROOT / "docs" / "round4_benchmark_results.json"
-PNG_PATH = ROOT / "docs" / "images" / "round4_performance_benchmark.png"
+JSON_PATH = ROOT / "docs" / "cdf_vector_benchmark_results.json"
+PNG_PATH = ROOT / "docs" / "images" / "cdf_vector_performance.png"
 README_PATH = ROOT / "README.md"
-START_MARK = "<!-- ROUND4_BENCHMARK_SECTION_START -->"
-END_MARK = "<!-- ROUND4_BENCHMARK_SECTION_END -->"
+START_MARK = "<!-- CDF_VECTOR_BENCHMARK_SECTION_START -->"
+END_MARK = "<!-- CDF_VECTOR_BENCHMARK_SECTION_END -->"
 
 
 def _clean(obj: Any) -> Any:
@@ -106,7 +106,7 @@ def _median(xs: list[float]) -> float:
 
 
 def _upsert_readme(text: str, block: str) -> str:
-    """幂等替换或追加 README 中的 Round-4 基准区块（保持 LF 换行）。"""
+    """幂等替换或追加 README 中的 cdf_vector 基准区块（保持 LF 换行）。"""
     text = text.replace("\r\n", "\n")
     if START_MARK in text and END_MARK in text:
         i = text.index(START_MARK)
@@ -144,12 +144,12 @@ def _check_common(render_section_fn) -> list[str]:
     res = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     rm = README_PATH.read_text(encoding="utf-8")
     if START_MARK not in rm or END_MARK not in rm:
-        errs.append("README 缺少 ROUND4_BENCHMARK 区块标记")
+        errs.append("README 缺少 CDF_VECTOR_BENCHMARK 区块标记")
     else:
         i = rm.index(START_MARK)
         j = rm.index(END_MARK) + len(END_MARK)
         if rm[i:j] != render_section_fn(res):
-            errs.append("README Round-4 基准区块与 JSON 重渲染结果不一致")
+            errs.append("README cdf_vector 基准区块与 JSON 重渲染结果不一致")
     if PNG_PATH.stat().st_size < 10_000:
         errs.append(f"PNG 文件过小（{PNG_PATH.stat().st_size} 字节）")
     return errs
@@ -244,13 +244,13 @@ def _run_bench() -> dict[str, Any]:
 
 
 def _render_section(res: dict[str, Any]) -> str:
-    """渲染 P2 README Round-4 区块。"""
+    """渲染 P2 README cdf_vector 区块。"""
     c, e = res["cdf"], res["ead"]
     lines = [
         START_MARK,
-        "## Round-4 性能实证：分位 CDF 与层蛋糕 E|X| 积分向量化（逐位无损）",
+        "## cdf_vector 性能实证：分位 CDF 与层蛋糕 E|X| 积分向量化（逐位无损）",
         "",
-        f"> **口径声明**：{res['data_label']}。环境：{res['env']['logical_cpus']} 逻辑核、Python {res['env']['python']}、NumPy {res['env']['numpy']}，3 次重复取中位数（原始秒数存 `docs/round4_benchmark_results.json`）。",
+        f"> **口径声明**：{res['data_label']}。环境：{res['env']['logical_cpus']} 逻辑核、Python {res['env']['python']}、NumPy {res['env']['numpy']}，3 次重复取中位数（原始秒数存 `docs/cdf_vector_benchmark_results.json`）。",
         "",
         "| 函数与规模 | 旧逐点插值循环 (s) | 新批量插值 (s) | 实测提速 | 最大绝对差 | 逐位相等 |",
         "|---|---:|---:|---:|---:|---|",
@@ -262,11 +262,11 @@ def _render_section(res: dict[str, Any]) -> str:
         "新版预先把每行 `[lo, sorted(q), hi]` 节点矩阵算一次，每行只调用 **1 次** `np.interp` 批量插值整个查询向量（`[z_grid, -z_grid]` 拼接），"
         "插值点的数学位置与舍入完全不变，因此结果与旧参考逐位（bit-exact）相等。",
         "",
-        "![P2 Round-4 向量化基准](docs/images/round4_performance_benchmark.png)",
+        "![cdf_vector 向量化性能基准](docs/images/cdf_vector_performance.png)",
         "",
         "```bash",
-        "python scripts/export_round4_benchmark.py",
-        "python scripts/export_round4_benchmark.py --check",
+        "python scripts/export_cdf_vector_benchmark.py",
+        "python scripts/export_cdf_vector_benchmark.py --check",
         "```",
         END_MARK,
     ]
@@ -366,7 +366,7 @@ def main() -> int:
         for e in errs:
             print("[FAIL]", e)
         if not errs:
-            print("[OK] P2 Round-4 基准 JSON / README / PNG 离线一致性通过。")
+            print("[OK] cdf_vector 基准 JSON / README / PNG 离线一致性通过。")
         return 1 if errs else 0
     res = _clean(_run_bench())
     _write_json_png_readme(res, _render_png, _render_section)
@@ -375,7 +375,7 @@ def main() -> int:
         print("[FAIL]", e)
     if not errs:
         print(
-            "[OK] P2 Round-4 基准已写出：加速比 CDF=",
+            "[OK] cdf_vector 基准已写出：加速比 CDF=",
             round(res["cdf"]["speedup"], 2),
             "EAD=",
             round(res["ead"]["speedup"], 2),

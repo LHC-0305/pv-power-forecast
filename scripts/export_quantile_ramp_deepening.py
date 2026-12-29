@@ -2,8 +2,8 @@
 """导出深化模块：逐分位条件校准/PIT 诊断 + 直接爬坡分布概率预警跃迁实测图与 README 区块。
 
 用法：
-    python scripts/export_round2_deepening.py          # 实时重算并写出 PNG / JSON / README ROUND2 区块
-    python scripts/export_round2_deepening.py --check  # 纯标准库离线秒级一致性核验
+    python scripts/export_quantile_ramp_deepening.py          # 实时重算并写出 PNG / JSON / README QUANTILE_RAMP 区块
+    python scripts/export_quantile_ramp_deepening.py --check  # 纯标准库离线秒级一致性核验
 不改动第一轮 ``probabilistic_results.json`` 与原 README 区块，也不覆盖 01–06 原图。
 """
 
@@ -20,11 +20,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 IMAGE_DIR = REPO_ROOT / "docs" / "images"
-OUT_JSON = REPO_ROOT / "docs" / "round2_results.json"
+OUT_JSON = REPO_ROOT / "docs" / "quantile_ramp_deepening_results.json"
 README_PATH = REPO_ROOT / "README.md"
 
-START_MARK = "<!-- ROUND2_SECTION_START -->"
-END_MARK = "<!-- ROUND2_SECTION_END -->"
+START_MARK = "<!-- QUANTILE_RAMP_SECTION_START -->"
+END_MARK = "<!-- QUANTILE_RAMP_SECTION_END -->"
 
 FIG_FILES = (
     "07_quantile_pit_calibration_reliability.png",
@@ -153,7 +153,7 @@ def render_section_md(raw: dict) -> str:
 
 #### 3. 爬坡预警对比（固定物理阈值 {raw["ramp_threshold_kw"]:.2f} kW，测试集真实事件 {int(r_dir["真实事件数"])} 个）
 
-PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与上一轮 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `{raw["crosscheck_p50_fixed_threshold_max_diff_vs_round1"]:.1f}`（逐位一致）。
+PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与上一轮 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `{raw["crosscheck_p50_fixed_threshold_max_diff_vs_baseline"]:.1f}`（逐位一致）。
 
 {md_table(ramp, ramp_cols, digits=4)}
 
@@ -169,8 +169,8 @@ PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综
 - 测试集 PR 曲线对比与 6 策略指标横向对照：![直接爬坡 PR 曲线与策略对比](docs/images/{FIG_FILES[1]})
 
 ```bash
-python scripts/export_round2_deepening.py          # 实时重算（默认 max_iter={raw["max_iter"]}）并更新 PNG/JSON/README 区块
-python scripts/export_round2_deepening.py --check  # 纯标准库离线核验混淆矩阵、F1 恒等式与一致性
+python scripts/export_quantile_ramp_deepening.py          # 实时重算（默认 max_iter={raw["max_iter"]}）并更新 PNG/JSON/README 区块
+python scripts/export_quantile_ramp_deepening.py --check  # 纯标准库离线核验混淆矩阵、F1 恒等式与一致性
 ```
 """
 
@@ -382,26 +382,26 @@ def check_existing() -> list[str]:
     """纯标准库离线核验：JSON↔README、PNG 存在、混淆矩阵对账、F1 恒等式、α 优选一致性与跨轮基线差。"""
     problems: list[str] = []
     if not OUT_JSON.exists():
-        return ["缺少 docs/round2_results.json，请先运行 python scripts/export_round2_deepening.py"]
+        return ["缺少 docs/quantile_ramp_deepening_results.json，请先运行 python scripts/export_quantile_ramp_deepening.py"]
     doc = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-    r2 = doc.get("round2_deepening")
+    r2 = doc.get("quantile_ramp_deepening")
     if not isinstance(r2, dict):
-        return ["round2_results.json 缺少 round2_deepening 顶层键"]
+        return ["quantile_ramp_deepening_results.json 缺少 quantile_ramp_deepening 顶层键"]
 
     readme = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
     expected_block = f"{START_MARK}\n{r2['section_md'].strip()}\n{END_MARK}"
     m = re.search(re.escape(START_MARK) + r".*?" + re.escape(END_MARK), readme, flags=re.S)
     if not m or m.group(0) != expected_block:
-        problems.append("README 的 ROUND2_SECTION 区块与 round2_results.json 中的 section_md 不一致")
+        problems.append("README 的 QUANTILE_RAMP_SECTION 区块与 quantile_ramp_deepening_results.json 中的 section_md 不一致")
     for s in r2.get("check_strings", []):
         if s not in readme:
-            problems.append(f"README 缺少第二轮结果字符串：{s[:80]}")
+            problems.append(f"README 缺少分位数与爬坡深化结果字符串：{s[:80]}")
     for fname in r2.get("png_files", []):
         p = IMAGE_DIR / fname
         if not p.exists() or p.stat().st_size < 10_000:
-            problems.append(f"第二轮结果图缺失或体积异常：docs/images/{fname}")
+            problems.append(f"分位数与爬坡深化结果图缺失或体积异常：docs/images/{fname}")
         if f"docs/images/{fname}" not in readme:
-            problems.append(f"README 未嵌入第二轮结果图：docs/images/{fname}")
+            problems.append(f"README 未嵌入分位数与爬坡深化结果图：docs/images/{fname}")
 
     raw = r2.get("raw", {})
     rel = raw.get("reliability_table", [])
@@ -433,7 +433,7 @@ def check_existing() -> list[str]:
         elif p + rc == 0 and abs(f1) > 1e-12:
             problems.append(f"策略 {r['爬坡策略']} P+R=0 但 F1 非零")
 
-    if raw.get("crosscheck_p50_fixed_threshold_max_diff_vs_round1", 1.0) > 1e-12:
+    if raw.get("crosscheck_p50_fixed_threshold_max_diff_vs_baseline", 1.0) > 1e-12:
         problems.append("P50 固定阈值爬坡指标与第一轮 ramp_metrics 差异超过 1e-12")
     ag = raw.get("val_alpha_grid_pr_auc", {})
     if ag and not math.isclose(
@@ -444,7 +444,7 @@ def check_existing() -> list[str]:
 
 
 def export() -> None:
-    """实时运行 P2 第二轮基准并写出 PNG、docs/round2_results.json 与 README 专属区块。"""
+    """实时运行 P2 分位数与爬坡深化基准并写出 PNG、docs/quantile_ramp_deepening_results.json 与 README 专属区块。"""
     from pv_forecast.config import FEATURE_MODE_NWP, ModelParams, PhysicsParams
     from pv_forecast.data import load_nwp_forecast, load_public_weather, prepare_forecast_dataset
     from pv_forecast.quantile_ramp_pit import run_quantile_ramp_pit_benchmark
@@ -474,8 +474,8 @@ def export() -> None:
         "reliability_table": to_native(res["reliability_table"]),
         "calibration_summary": to_native(res["calibration_summary"]),
         "ramp_table": to_native(res["ramp_table"]),
-        "crosscheck_p50_fixed_threshold_max_diff_vs_round1": res[
-            "crosscheck_p50_fixed_threshold_max_diff_vs_round1"
+        "crosscheck_p50_fixed_threshold_max_diff_vs_baseline": res[
+            "crosscheck_p50_fixed_threshold_max_diff_vs_baseline"
         ],
         "offsets_daylight_cal": to_native(res["offsets_daylight_cal"]),
         "_detail_arrays": {
@@ -495,7 +495,7 @@ def export() -> None:
         *(f"docs/images/{p}" for p in pngs),
     ]
     doc = {
-        "round2_deepening": {
+        "quantile_ramp_deepening": {
             "raw": raw_clean,
             "png_files": pngs,
             "check_strings": check_strings,
@@ -518,7 +518,7 @@ def export() -> None:
         for p in problems:
             print("[FAIL]", p)
         raise SystemExit(2)
-    print("[OK] 深化模块基准导出并校验通过：07/08 PNG + docs/round2_results.json + README ROUND2 区块。")
+    print("[OK] 深化模块基准导出并校验通过：07/08 PNG + docs/quantile_ramp_deepening_results.json + README QUANTILE_RAMP 区块。")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -534,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
             for p in problems:
                 print("[FAIL]", p)
             return 1
-        print("[OK] P2 第二轮 round2_results.json / README / PNG / 混淆矩阵与 F1 恒等式核验全部一致。")
+        print("[OK] 深度分析 分位数与爬坡深化 quantile_ramp_deepening_results.json / README / PNG / 混淆矩阵与 F1 恒等式核验全部一致。")
         return 0
     export()
     return 0

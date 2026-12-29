@@ -129,3 +129,17 @@ def test_invalid_physics_params_raise():
         PhysicsParams(tilt_deg=120)
     with pytest.raises(ValueError):
         PhysicsParams(sys_loss_frac=1.2)
+
+
+def test_topcon_gamma_optional_scenario_preserves_default():
+    """TOPCon −0.29%/°C 仅作可选情景参数；默认 γ=−0.004（−0.40%/°C）严格不变。"""
+    import pytest
+
+    from pv_forecast.config import TOPCON_GAMMA_SCENARIO_PER_C, PhysicsParams, gamma_scenario_per_c
+
+    assert PhysicsParams().gamma_per_c == pytest.approx(-0.004)
+    assert gamma_scenario_per_c("default") == pytest.approx(-0.004)
+    assert TOPCON_GAMMA_SCENARIO_PER_C == pytest.approx(-0.0029)
+    assert gamma_scenario_per_c("topcon") == pytest.approx(-0.0029)
+    with pytest.raises(ValueError):
+        gamma_scenario_per_c("unknown")

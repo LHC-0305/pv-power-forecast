@@ -880,7 +880,7 @@ def _quantile_ramp_pit_cached(
     thr_pct: float,
     max_iter: int,
 ) -> dict[str, Any]:
-    """Cache Round-2 multi-quantile calibration and direct ramp distribution benchmark."""
+    """Cache quantile_ramp multi-quantile calibration and direct ramp distribution benchmark."""
     from pv_forecast.quantile_ramp_pit import run_quantile_ramp_pit_benchmark
 
     return run_quantile_ramp_pit_benchmark(
@@ -895,7 +895,7 @@ def _quantile_ramp_pit_cached(
 
 
 def _render_quantile_ramp_pit_content(bundle: dict[str, Any]) -> None:
-    """Render Round-2 quantile calibration (PIT diagnostics) and direct ΔP probabilistic ramp tab."""
+    """Render quantile_ramp quantile calibration (PIT diagnostics) and direct ΔP probabilistic ramp tab."""
     from sklearn.metrics import precision_recall_curve
 
     from pv_forecast.reporting import setup_cjk_font
@@ -1015,21 +1015,21 @@ def _render_quantile_ramp_pit_content(bundle: dict[str, Any]) -> None:
         f"- 白天 7 分位平均覆盖绝对误差：{cal['mean_abs_quantile_coverage_err_raw']:.6f} → {cal['mean_abs_quantile_coverage_err_calibrated']:.6f}（下降 {cal['mean_abs_err_reduction_pct']:.2f}%）\n"
         f"- PIT KS 距离：{cal['pit_ks_raw']:.5f} → {cal['pit_ks_calibrated']:.5f}（如实报告，未改善）\n"
         f"- 直接 ΔP 概率 PR-AUC = {r_dir['PR_AUC平均精度']:.4f}（F1={r_dir['测试集F1']:.4f}, R={r_dir['测试集Recall']:.4f}），P50 固定阈值基线 PR-AUC = {r_p50['PR_AUC平均精度']:.4f}（F1={r_p50['测试集F1']:.4f}, R={r_p50['测试集Recall']:.4f}）\n"
-        f"- 跨轮 P50 固定阈值对账最大差 = {res['crosscheck_p50_fixed_threshold_max_diff_vs_round1']:.1e}\n\n"
+        f"- 基准版本间 P50 固定阈值对账最大差 = {res['crosscheck_p50_fixed_threshold_max_diff_vs_baseline']:.1e}\n\n"
         + ramp.to_string(index=False)
     )
     d1, d2, d3 = st.columns(3)
     d1.download_button(
         "下载6种爬坡策略对照 CSV",
         to_csv_bytes(ramp),
-        "ramp_strategies_round2.csv",
+        "ramp_strategies_quantile.csv",
         "text/csv",
         width="stretch",
     )
     d2.download_button(
         "下载分位校准明细 Excel",
         to_excel_bytes({"分位可靠性": res["reliability_table"], "爬坡策略对照": ramp}),
-        "quantile_calibration_round2.xlsx",
+        "quantile_calibration_quantile_ramp.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         width="stretch",
     )

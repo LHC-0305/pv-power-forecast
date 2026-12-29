@@ -43,4 +43,4 @@ jobs:
           python examples/run_public_benchmark.py
           python examples/upload_predict_demo.py
           python scripts/export_readme_figures.py --check
-          python scripts/export_round4_benchmark.py --check
+          python scripts/export_cdf_vector_benchmark.py --check

@@ -1,4 +1,4 @@
-"""P2 第二轮深化单元测试：分位偏移精确覆盖、重排、CDF 插值对拍、PIT KS 手算与直接爬坡预警性质。"""
+"""P2 分位数与爬坡深化深化单元测试：分位偏移精确覆盖、重排、CDF 插值对拍、PIT KS 手算与直接爬坡预警性质。"""
 
 from __future__ import annotations
 
@@ -145,7 +145,7 @@ def bench_small():
 def test_benchmark_live_internal_invariants_and_round1_crosscheck(bench_small):
     """实时基准：6 行策略、P50 固定阈值与上一轮 ramp_metrics 差为 0、混淆矩阵守恒、覆盖均值对账。"""
     assert len(bench_small["ramp_table"]) == 6
-    assert bench_small["crosscheck_p50_fixed_threshold_max_diff_vs_round1"] == 0.0
+    assert bench_small["crosscheck_p50_fixed_threshold_max_diff_vs_baseline"] == 0.0
     rel = bench_small["reliability_table"]
     cal = bench_small["calibration_summary"]
     assert float(rel["校准后覆盖绝对误差"].mean()) == pytest.approx(
@@ -159,10 +159,10 @@ def test_benchmark_live_internal_invariants_and_round1_crosscheck(bench_small):
         assert set(np.unique(arr).tolist()).issubset({0, 1})
 
 
-def test_round2_export_offline_check_passes():
+def test_quantile_ramp_export_offline_check_passes():
     """导出脚本 --check 纯标准库离线核验通过（只比对提交态 JSON/README/PNG，跨平台不依赖重训浮点尾差）。"""
     proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "export_round2_deepening.py"), "--check"],
+        [sys.executable, str(REPO_ROOT / "scripts" / "export_quantile_ramp_deepening.py"), "--check"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,

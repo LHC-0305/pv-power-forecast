@@ -199,3 +199,21 @@ class ModelParams:
             raise ValueError("HGB 迭代次数、学习率与叶节点数不合法。")
         if self.perm_sample_size < 20 or self.perm_repeats < 1:
             raise ValueError("置换重要性抽样样本数须 ≥20、重复次数须 ≥1。")
+
+
+# Optional technology scenario reference only (does NOT change PhysicsParams default gamma_per_c = -0.004 /°C).
+# TOPCon empirical range from public reviews: -0.28 to -0.30 %/°C (common reference -0.29 %/°C).
+TOPCON_GAMMA_SCENARIO_PER_C: float = -0.0029
+
+
+def gamma_scenario_per_c(scenario: str = "default") -> float:
+    """Return power temperature coefficient (per °C) for an explicitly selected scenario.
+
+    ``"default"`` returns ``PhysicsParams().gamma_per_c`` (unchanged model baseline -0.004);
+    ``"topcon"`` returns the optional TOPCon empirical reference -0.0029. Never overrides baseline silently.
+    """
+    if scenario == "default":
+        return float(PhysicsParams().gamma_per_c)
+    if scenario == "topcon":
+        return TOPCON_GAMMA_SCENARIO_PER_C
+    raise ValueError(f"未知温度系数情景: {scenario!r}（仅支持 'default' / 'topcon'）")

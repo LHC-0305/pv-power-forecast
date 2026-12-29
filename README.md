@@ -267,6 +267,13 @@ pv-power-forecast/
 
 ---
 
+### TOPCon 温度系数可选情景与光伏参数边界对照
+
+- **默认温度系数不变**：本仓物理基准模型 `PhysicsParams.gamma_per_c` 保持 **−0.004 /°C（−0.40%/°C）**，手算示例 `1 − 0.004×(45−25) = 0.92` 与确定性参考功率基准完全不变。
+- **TOPCon 可选情景接口（显式调用，绝不静默替换默认）**：`pv_forecast.config.TOPCON_GAMMA_SCENARIO_PER_C = -0.0029`（−0.29%/°C，经验区间 −0.28~−0.30%/°C），可通过 `gamma_scenario_per_c("topcon")` 查询作为敏感性/技术路线情景对照；`gamma_scenario_per_c("default")` 返回原默认值 −0.004。
+- **厂商标称 L3 对照**（`used_in_model: false`）：晶科 Tiger Neo 官方页/规格书标称 γ(Pmax) −0.29%/°C、Voc −0.25%/°C、Isc +0.045%/°C、NOCT 45±2℃（NOCT 测试条件 800 W/m²、20℃、风速 1 m/s，与常规 25℃ STC 温度修正基准不同）；阿特斯 HJT 白皮书标称 γ −0.24%/°C（技术白皮书层级，非特定型号 datasheet 保证值）。
+- **光伏包可用与待核验边界**：本仓 `docs/data_sources.json` 已收录 N 型衰减上限（引导性工信部规范条件，非强制准入）、IEC 61215 / GB/T 9535.1/.2-2025 方法边界（含 2021 版移除 NMOT 说明）、温度系数经验区间与若干待核验项，全部 `used_in_model: false`；GB/T 6495.4-1996 经国家标准全文公开系统实核为已废止状态，不作现行方法依据引用。
+
 ## 7. 数据来源、许可与未采用数据源的如实说明
 
 ### 实际采用的数据（均在仓库 `data/public/` 提供离线快照 + `.meta.json`）
@@ -315,14 +322,36 @@ pv-power-forecast/
 
 | 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| JMA GSM 日前数值天气预报公开快照（模型 NWP 输入） | Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）（26304 小时（2022-01-01 至 2024-12-31 含闰年2月29日）） | 2022-01-01 至 2024-12-31（固定版本快照） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/previous-runs-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希；重新下载见脚本参数 |
-| ERA5 再分析气象公开快照（历史气象/参考输入） | Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%（26304 小时（2022-01-01 至 2024-12-31）） | 2022-01-01 至 2024-12-31（北京 39.9N, 116.4E） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/historical-weather-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希 |
+| JMA GSM 日前数值天气预报公开快照（模型 NWP 输入） | Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）｜26304 | 2022-01-01 至 2024-12-31（固定版本快照） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/previous-runs-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希；重新下载见脚本参数 |
+| ERA5 再分析气象公开快照（历史气象/参考输入） | Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%｜26304 | 2022-01-01 至 2024-12-31（北京 39.9N, 116.4E） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/historical-weather-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希 |
 | 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | 代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训 |
-| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布，2025-07-31 更新（DOI 10.25984/1846021） | CC BY 4.0（官方数据集详情页顶部标注 Publicly accessible，其挂载文字为 "License" 的超链接锚点 <a> 的 href 属性值直链 https://creativecommons.org/licenses/by/4.0/ ，旁附 CC BY 图标） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) | 在线打开 OEDI 官方提交详情页 https://data.openei.org/submissions/4568 ，在页面文件列表区点击对应附件下载链接（5 个 NREL 光伏电站 SCADA 数据集附件，DOI 10.25984/1846021） |
+| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）｜DOI 10.25984/1846021 | 2021-12-21 发布，2025-07-31 更新（DOI 10.25984/1846021） | CC BY 4.0（官方数据集详情页顶部标注 Publicly accessible，其挂载文字为 "License" 的超链接锚点 <a> 的 href 属性值直链 https://creativecommons.org/licenses/by/4.0/ ，旁附 CC BY 图标） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) | 在线打开 OEDI 官方提交详情页 https://data.openei.org/submissions/4568 ，在页面文件列表区点击对应附件下载链接（5 个 NREL 光伏电站 SCADA 数据集附件，DOI 10.25984/1846021） |
 | WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示） | 外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束） | 许可条款以官网当前版本为准（本次未核到原页） | 非商业许可线索（风险清单记 CC BY-NC-SA 4.0，非商业且需相同方式共享；官网原页待核） | 待核验 | 否 | [原页](https://dkasolarcentre.com.au/historical-data/download) | 仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据 |
-| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | 关闭 perturbation 后调用 clean_physics_ac_power_kw |
-| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（17520 小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | split_time_series 掩码计数求和 |
-| 负结果记录：朴素全局 CQR 被夜间零点钉住，白天 PICP 欠覆盖 85.318%（目标 90%） | 未校准区间白天 PICP 85.318%（精确 85.3176%，总体 PICP 92.657% 掩盖白天缺口 4.682 pp）；朴素全局 CQR 校准偏移量 δ = 0.0000 kW，白天 PICP 仍为 85.318% 完全无改善；改用昼/夜分组 CQR 后白天 PICP 恢复至 91.805%（85.318 %（白天区间覆盖率 PICP，标称目标 90%）） | 当前版本冻结基准结果（docs/benchmark_results.json 之 advanced 段，与 README 7 节数值一致） | MIT License（模型演示口径基准负结果记录） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/docs/benchmark_results.json) | 仓内文件 docs/benchmark_results.json 的 advanced.raw.interval_table 与 advanced.formatted；离线核验 python3 scripts/export_readme_figures.py --check（或重跑 scripts/ 下对应基准导出脚本） |
+| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW｜86.0 | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | 关闭 perturbation 后调用 clean_physics_ac_power_kw |
+| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏｜17520 | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/README.md) | split_time_series 掩码计数求和 |
+| 负结果记录：朴素全局 CQR 被夜间零点钉住，白天 PICP 欠覆盖 85.318%（目标 90%） | 未校准区间白天 PICP 85.318%（精确 85.3176%，总体 PICP 92.657% 掩盖白天缺口 4.682 pp）；朴素全局 CQR 校准偏移量 δ = 0.0000 kW，白天 PICP 仍为 85.318% 完全无改善；改用昼/夜分组 CQR 后白天 PICP 恢复至 91.805%｜85.318 | 当前版本冻结基准结果（docs/benchmark_results.json 之 advanced 段，与 README 7 节数值一致） | MIT License（模型演示口径基准负结果记录） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast/blob/main/docs/benchmark_results.json) | 仓内文件 docs/benchmark_results.json 的 advanced.raw.interval_table 与 advanced.formatted；离线核验 python3 scripts/export_readme_figures.py --check（或重跑 scripts/ 下对应基准导出脚本） |
+| IEC 61215-1:2021 地面光伏组件设计鉴定与定型方法边界（含移除NMOT旧概念说明） | #1：户外衰减率：标准未规定典型值（IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误））；#36：功率温度系数：标准未规定典型值；NMOT测试已移除（IEC 61215-1:2021）｜户外衰减率：标准未规定典型值；功率温度系数：标准未规定典型值；NMOT测试已移除 | IEC 61215-1:2021（2021-02-23，Ed.2，含2021-05勘误）；IEC 61215-1:2021 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://webstore.iec.ch/en/publication/61345) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| GB/T 9535.1/.2-2025 地面用光伏组件设计鉴定和定型国内采标方法边界 | #2：同上（国内采标）（GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021）；#37：同上（国内定型）（GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021））｜同上（国内采标）；同上（国内定型） | GB/T 9535.1-2025《第1部分：测试要求》/9535.2-2025《第2部分：试验程序》，2025-10-05发布、2026-05-01实施，等同采用 IEC 61215-1/-2:2021；GB/T 9535.1/.2-2025（采IEC 61215-1/-2:2021） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=A33BD53E6B625D650788ACB08848EBFD) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 工信部光伏制造行业规范条件（2024年本）N型晶硅组件衰减上限（引导性非强制） | #4：N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11%（同上 §二（五））｜N型晶硅衰减上限 首年≤1%/后续≤0.4%/年/25年≤11% | 同上 §二（五） | 政府公开规范性文件（引用文号与限值参数并署名，未标开放内容许可） | 已复核 | 否 | [原页](http://gxj.zaozhuang.gov.cn/gxwj/202411/t20241125_1971068.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| Jordan & Kurtz NREL 实测现场衰减率统计分布（L2文献） | #8：户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年（Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率））｜户外实测衰减 中位0.5%/年、均值0.8%/年、78%样本<1%/年 | Jordan & Kurtz, NREL/JA-5200-51664（2013，1920个报告速率） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.surgepv.com/blog/solar-panel-degradation-rates) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 组件光致衰减（LID）工具默认值对照：PVWatts 1.5% 与 PVsyst 默认值边界 | #10：LID：无官方默认，显式输入建议2%（传统掺硼P型）（PVsyst官方帮助 LID Loss）；#72：LID默认1.5%（传统P型口径）（NREL PVWatts v8 LID）｜LID：无官方默认，显式输入建议2%（传统掺硼P型）；LID默认1.5%（传统P型口径） | PVsyst官方帮助 LID Loss；NREL PVWatts v8 LID | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.pvsyst.com/help/project-design/array-and-system-losses/lid-loss.html) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 阳光电源 SG320HX 组串逆变器最大效率与夜间自耗电对照（L3） | #34：阳光SG320HX 最大99.02%/欧洲98.8%（SG320HX datasheet）；#35：阳光SG320HX夜间自耗电<6W（同上 General Data）｜阳光SG320HX 最大99.02%/欧洲98.8%；阳光SG320HX夜间自耗电<6W | SG320HX datasheet；同上 General Data | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.sungrowpower.com/en/products/string-inverter/b-sg320hx) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 主流光伏电池技术功率温度系数 γ(Pmax) 经验区间对照组 | #40：P型PERC γ −0.32至−0.36%/°C（代表−0.35）（SolarStockUSA 2026基准汇总（L4））；#41：N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）（TaiyangNews H1 2023/SolarStockUSA 2026（L4））；#42：N型HJT γ −0.24至−0.26%/°C（常见−0.24）（SolarStockUSA 2026（L4））；#43：BC/IBC γ 见−0.26/−0.27%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））；#44：CdTe γ 见−0.32%/°C（原始资料行首截断）（SolarStockUSA 2026（L4））｜P型PERC γ −0.32至−0.36%/°C（代表−0.35）；N型TOPCon γ −0.28至−0.30%/°C（常见−0.29至−0.30）；N型HJT γ −0.24至−0.26%/°C（常见−0.24） | SolarStockUSA 2026基准汇总（L4）；TaiyangNews H1 2023/SolarStockUSA 2026（L4）；SolarStockUSA 2026（L4） | 公开文献/公开网页引用（注明作者、机构、版本或日期与来源链接） | 已复核 | 否 | [原页](https://www.solarstockusa.com/research/module-efficiency-benchmark-2026) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 阿特斯 HJT 技术白皮书功率温度系数 γ(Pmax) −0.24%/°C 对照（L3） | #46：阿特斯HJT γ(Pmax) −0.24%/°C（阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C）｜阿特斯HJT γ(Pmax) −0.24%/°C | 阿特斯HJT白皮书2025-09-15；HiHero+ datasheet同值、NMOT 41±3°C | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://static.csisolar.com/wp-content/uploads/sites/9/2025/09/24143409/%E9%98%BF%E7%89%B9%E6%96%AFHJT-%E7%BB%84%E4%BB%B6%E6%8A%80%E6%9C%AF%E7%99%BD%E7%9A%AE%E4%B9%A6.20250915.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 晶科 Tiger Neo 系列组件温度系数与NOCT标称对照（L3） | #47：晶科Tiger Neo γ(Pmax) −0.29%/°C、Voc −0.25%/°C、Isc +0.045%/°C、NOCT 45±2°C（JKM615-635N-78HL4-(V)-F5-EN（©2023））｜晶科Tiger Neo γ(Pmax) −0.29%/°C、Voc −0.25%/°C、Isc +0.045%/°C、NOCT 45±2°C | JKM615-635N-78HL4-(V)-F5-EN（©2023） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://www.jinkosolar.com/en/site/tigerneo) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| GB/T 39857-2021《光伏发电效率技术规范》衰减/失配/线缆损耗限值组（现行） | #53：系统效率PR与损耗分项（原始资料待核验，审核补漏）（GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行）｜系统效率PR与损耗分项（原始资料待核验，审核补漏） | GB/T 39857-2021《光伏发电效率技术规范》，2021-03-09发布、2021-10-01实施，现行 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=766561393E08C9DA8C1B722918456395) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEC 61724-1:2021 光伏系统性能监测与积灰比/温修PR方法边界（无典型值） | #51：积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求）（IEC 61724-1:2021（Ed.2，取消Class C））｜积灰比/温修PR/监测典型损耗：标准未规定典型值（Class A/B、传感器2年校准等方法要求） | IEC 61724-1:2021（Ed.2，取消Class C） | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://webstore.iec.ch/en/publication/65561) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 光伏组件/组串失配损耗工具默认值与分档对照（PVsyst 与 PVWatts） | #59：组件失配默认2.0%（v7；v6曾1.0%）（PVsyst v7官方帮助）；#60：组串电压失配0.15%（传统组串/集中，微逆置0）（PVsyst官方帮助（原始资料经NEP手册转引））；#61：失配损耗默认2.0%（NREL PVWatts v8 Mismatch）｜组件失配默认2.0%（v7；v6曾1.0%）；组串电压失配0.15%（传统组串/集中，微逆置0）；失配损耗默认2.0% | PVsyst v7官方帮助；PVsyst官方帮助（原始资料经NEP手册转引）；NREL PVWatts v8 Mismatch | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| IEA-PVPS Task 13 全球光伏积灰损失对照（平均与历史报告口径） | #64：积灰损耗全球平均4–7%（上升趋势）（IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019）；#65：积灰损耗 2018年≥3–4%/2023年预期4–5%（IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章）｜积灰损耗全球平均4–7%（上升趋势）；积灰损耗 2018年≥3–4%/2023年预期4–5% | IEA PVPS Task 13/16联合简报2025-09，基于Ilse et al. 2019；IEA-PVPS T13-21:2022（2022-12）执行摘要/第5章 | 引用标准元数据/公开报告数值并注明来源（标准正文与报告全文版权受保护，不复制分发全文） | 已复核 | 否 | [原页](https://iea-pvps.org/wp-content/uploads/2025/09/Fact-Sheet-Task-1316-Soiling.pdf) | 公开网页/官方PDF下载或标准平台元数据查询（仅引用公开参数与条款边界） |
+| 光伏参数待核验留痕 #11：分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT | 分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3%｜分技术LID区间 PERC 1.0–2.0%/TOPCon 0.0–0.5%/HJT 0.0–0.3% | Heaven Designs工程博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #30：CEC加权年损耗2.5–3%/25%负载94–96%/50%负载97–98% | CEC加权年损耗2.5–3%/25%负载94–96%/50%负载97–98%｜CEC加权年损耗2.5–3%/25%负载94–96%/50%负载97–98% | SurgePV博客（2026-11更新） | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.surgepv.com/blog/solar-system-losses) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #31：PVsyst峰值97–99%/年加权损耗2–4% | PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%）｜PVsyst峰值97–99%/年加权损耗2–4%（效率96–98%） | Heaven Designs博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://heavendesigns.in/blog/pvsyst-loss-diagram-interpretation-guide/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #45：NOCT典型范围 常规单晶43–47°C/HJT·IBC 40–44°C/薄膜40– | NOCT典型范围 常规单晶43–47°C/HJT·IBC 40–44°C/薄膜40–45°C/低端单晶45–50°C｜NOCT典型范围 常规单晶43–47°C/HJT·IBC 40–44°C/薄膜40–45°C/低端单晶45–50°C | SolarPanelsNetwork博客2026（L4） | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://us.solarpanelsnetwork.com/blog/solar-nominal-operating-cell-temperature-noct/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #48：晶科Tiger Neo 78HL4-BDV γ −0.30%/°C | 晶科Tiger Neo 78HL4-BDV γ −0.30%/°C｜晶科Tiger Neo 78HL4-BDV γ −0.30%/°C | SolarStockUSA转引厂商列表 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.solarstockusa.com/research/module-efficiency-benchmark-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #49：REC Alpha Pure-R/RX γ −0.24%/°C | REC Alpha Pure-R/RX γ −0.24%/°C｜REC Alpha Pure-R/RX γ −0.24%/°C | VoltNova评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://voltnovaenergy.com/reviews/best-solar-panels-2026) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #50：Sunpro SPDG585-600W γ −0.30%/°C | Sunpro SPDG585-600W γ −0.30%/°C｜Sunpro SPDG585-600W γ −0.30%/°C | GoSolar PH评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://gosolarph.com/reviews/sunpro-solar-review/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #69：远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | 远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核｜远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | PVsyst官方文档/Heaven博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.pvsyst.com/help-pvsyst7/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| 光伏参数待核验留痕 #70：积雪默认0%；高纬/高海拔12–2月可达10–30% | 积雪默认0%；高纬/高海拔12–2月可达10–30%｜积雪默认0%；高纬/高海拔12–2月可达10–30% | PVWatts v8 Snow/SurgePV转引NREL研究 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 8. 关键技术问题与口径说明（指标对应本仓库实跑输出）
@@ -434,7 +463,7 @@ python examples/run_probabilistic_demo.py             # 示例脚本：打印指
 3. 非交叉后处理（排序单调化）会把预测分位数重新排序，满足 `q05 <= q50 <= q95`；所有区间再截断到物理边界 `[0, P_cap]`。
 <!-- ADVANCED_SECTION_END -->
 
-<!-- ROUND2_SECTION_START -->
+<!-- QUANTILE_RAMP_SECTION_START -->
 ### 多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
 
 > 数据口径与上一轮一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 4393 h，白天零值占比 0.43%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
@@ -496,15 +525,15 @@ PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综
 - 测试集 PR 曲线对比与 6 策略指标横向对照：![直接爬坡 PR 曲线与策略对比](docs/images/08_direct_ramp_precision_recall_and_strategies.png)
 
 ```bash
-python scripts/export_round2_deepening.py          # 实时重算（默认 max_iter=200）并更新 PNG/JSON/README 区块
-python scripts/export_round2_deepening.py --check  # 纯标准库离线核验混淆矩阵、F1 恒等式与一致性
+python scripts/export_quantile_ramp_deepening.py          # 实时重算（默认 max_iter=200）并更新 PNG/JSON/README 区块
+python scripts/export_quantile_ramp_deepening.py --check  # 纯标准库离线核验混淆矩阵、F1 恒等式与一致性
 ```
-<!-- ROUND2_SECTION_END -->
+<!-- QUANTILE_RAMP_SECTION_END -->
 
-<!-- ROUND4_BENCHMARK_SECTION_START -->
-## Round-4 性能实证：分位 CDF 与层蛋糕 E|X| 积分向量化（逐位无损）
+<!-- CDF_VECTOR_BENCHMARK_SECTION_START -->
+## cdf_vector 性能实证：分位 CDF 与层蛋糕 E|X| 积分向量化（逐位无损）
 
-> **口径声明**：分位数矩阵由固定种子随机生成并单调排序（合成演示分位数，非真实电站预测）；计时与差异为实跑结果。环境：16 逻辑核、Python 3.11.9、NumPy 2.4.6，3 次重复取中位数（原始秒数存 `docs/round4_benchmark_results.json`）。
+> **口径声明**：分位数矩阵由固定种子随机生成并单调排序（合成演示分位数，非真实电站预测）；计时与差异为实跑结果。环境：16 逻辑核、Python 3.11.9、NumPy 2.4.6，3 次重复取中位数（原始秒数存 `docs/cdf_vector_benchmark_results.json`）。
 
 | 函数与规模 | 旧逐点插值循环 (s) | 新批量插值 (s) | 实测提速 | 最大绝对差 | 逐位相等 |
 |---|---:|---:|---:|---:|---|
@@ -513,10 +542,10 @@ python scripts/export_round2_deepening.py --check  # 纯标准库离线核验混
 
 - **为什么能提速上百倍且数字逐位不变**：旧 `E|X|` 对 2001 个积分网格点每个点都调用两次 `quantile_cdf_values`，每次内部又对 300 行逐行拼接节点并调用 1 次 `np.interp`（合计约 1.2 百万次 Python 层 `np.interp` 调用）。新版预先把每行 `[lo, sorted(q), hi]` 节点矩阵算一次，每行只调用 **1 次** `np.interp` 批量插值整个查询向量（`[z_grid, -z_grid]` 拼接），插值点的数学位置与舍入完全不变，因此结果与旧参考逐位（bit-exact）相等。
 
-![P2 Round-4 向量化基准](docs/images/round4_performance_benchmark.png)
+![cdf_vector 向量化性能基准](docs/images/cdf_vector_performance.png)
 
 ```bash
-python scripts/export_round4_benchmark.py
-python scripts/export_round4_benchmark.py --check
+python scripts/export_cdf_vector_benchmark.py
+python scripts/export_cdf_vector_benchmark.py --check
 ```
-<!-- ROUND4_BENCHMARK_SECTION_END -->
+<!-- CDF_VECTOR_BENCHMARK_SECTION_END -->
