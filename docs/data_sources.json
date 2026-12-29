@@ -1,0 +1,95 @@
+{
+  "slug": "pv-power-forecast",
+  "project_version": "0.1.0",
+  "verified_on": "2026-12-29",
+  "demo_data_notice": "模型气象输入 100% 来自公开真实气象快照（JMA GSM 日前预报与 ERA5 再分析各 26,304 小时，SHA-256 锁定），但光伏目标功率 y_true_kw 为物理模型参考功率（非 SCADA 电站实测）——占比与口径分开披露。",
+  "sources": [
+    {
+      "id": "openmeteo_jma_gsm_day1_snapshot",
+      "name": "JMA GSM 日前数值天气预报公开快照（模型 NWP 输入）",
+      "metric_or_scope": "Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）",
+      "value": 26304,
+      "unit": "小时（2022-01-01 至 2024-12-31 含闰年2月29日）",
+      "source_org": "Open-Meteo（底层气象产品为日本气象厅 JMA GSM）",
+      "url": "https://open-meteo.com/en/docs/previous-runs-api",
+      "version_or_date": "2022-01-01 至 2024-12-31（固定版本快照）",
+      "license": "气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途",
+      "download_method": "python scripts/fetch_public_weather.py --verify-only 离线校验哈希；重新下载见脚本参数",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "本地 --verify-only 实测通过：26304 行，SHA-256=b25f55d245f73d14d590d8c66b991966adc302bd3a22a17ece3f92530585294c；本次已在线复核 Open-Meteo licence（CC BY 4.0）与 terms（免费 API 非商业限制）原页。",
+      "model_values": {
+        "rows": 26304,
+        "sha256": "b25f55d245f73d14d590d8c66b991966adc302bd3a22a17ece3f92530585294c",
+        "rel_csv": "data/public/open_meteo_jma_gsm_day1_beijing_2022_2024.csv",
+        "meta_json": "data/public/open_meteo_jma_gsm_day1_beijing_2022_2024.meta.json"
+      }
+    },
+    {
+      "id": "openmeteo_era5_archive_snapshot",
+      "name": "ERA5 再分析气象公开快照（历史气象/参考输入）",
+      "metric_or_scope": "Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%",
+      "value": 26304,
+      "unit": "小时（2022-01-01 至 2024-12-31）",
+      "source_org": "Open-Meteo / ECMWF（ERA5 再分析）",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "version_or_date": "2022-01-01 至 2024-12-31（北京 39.9N, 116.4E）",
+      "license": "气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途",
+      "download_method": "python scripts/fetch_public_weather.py --verify-only 离线校验哈希",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "本地 --verify-only 实测通过：26304 行，SHA-256=70e1305c1566067b6ea4c982301230b02e4b7b5a614b578d39e135490c873fd3；本快照是公开网格再分析气象，不等于光伏场站实测辐照计读数。",
+      "model_values": {
+        "rows": 26304,
+        "sha256": "70e1305c1566067b6ea4c982301230b02e4b7b5a614b578d39e135490c873fd3",
+        "rel_csv": "data/public/open_meteo_beijing_2022_2024.csv",
+        "meta_json": "data/public/open_meteo_beijing_2022_2024.meta.json"
+      }
+    },
+    {
+      "id": "pv_target_physics_reference",
+      "name": "光伏目标功率口径（y_true_kw 非 SCADA 实测）",
+      "metric_or_scope": "模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率",
+      "value": null,
+      "unit": "",
+      "source_org": "本仓物理功率模型（pv_forecast/physics.py 与 data.py）",
+      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "version_or_date": "v0.1.0 当前公开版本口径",
+      "license": "MIT License（物理模型计算结果，非电站实测 SCADA 数据）",
+      "download_method": "代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "明确口径组合：气象输入为 100% 公开真实气象产品快照，功率目标为物理模型参考值（非 SCADA 实测）。因此基准指标衡量的是对物理模型参考功率的预测能力，不能直接宣称为真实电站 SCADA 预测精度（属模型演示功率口径说明）。"
+    },
+    {
+      "id": "pvdaq_official_scada_ccby",
+      "name": "NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源）",
+      "metric_or_scope": "美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）",
+      "value": "DOI 10.25984/1846021",
+      "unit": "数据集 DOI",
+      "source_org": "NREL（美国国家可再生能源实验室）/ OEDI 开放能源数据计划",
+      "url": "https://data.openei.org/submissions/4568",
+      "version_or_date": "2021-12-21 发布于 OEDI（DOI 版本）",
+      "license": "官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名）",
+      "download_method": "从 OEDI 页面或 DOI 下载公开 CSV/元数据，清洗为模板格式后用本仓“上传 CSV 重训”功能评估",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "本次直接打开 data.openei.org/submissions/4568 官方页核实 License 指向 creativecommons.org/licenses/by/4.0/，DOI 10.25984/1846021。本仓为保持离线一键复现未把大体积外部实测集打包进基准模型，仅作真实 SCADA 外部验证推荐源。"
+    },
+    {
+      "id": "wcpd_noncommercial_license_pending",
+      "name": "WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示）",
+      "metric_or_scope": "外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束）",
+      "value": null,
+      "unit": "",
+      "source_org": "DKASC / Charles Darwin University（具体数据集条款待官网核对）",
+      "url": "https://dkasolarcentre.com.au/historical-data/download",
+      "version_or_date": "许可条款以官网当前版本为准（本次未核到原页）",
+      "license": "非商业类许可限制线索（CC BY-NC 类，禁止商用；严禁未经授权再分发原始数据）",
+      "download_method": "仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "evidence_note": "本次 web_fetch 访问该下载页被合规策略拦截，未能直接核实官方许可条款原文；按红线标待核验、不进入模型。特别提醒：非商业（NC）数据禁止用于商业咨询或商业产品，且即便 CC BY-NC 也须遵守 ShareAlike 等附加义务，不可直接打包进 MIT 开源数据分发。"
+    }
+  ]
+}

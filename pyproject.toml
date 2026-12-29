@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pv-power-forecast"
-version = "1.0.0"
+version = "0.1.0"
 description = "光伏功率预测平台（公开再分析气象 + 物理参考功率基准，持续法/线性/随机森林/梯度提升对比）"
 requires-python = ">=3.11"
 dependencies = [
