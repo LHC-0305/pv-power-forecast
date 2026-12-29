@@ -313,15 +313,15 @@ pv-power-forecast/
 > **数据口径与演示占比说明**：模型气象输入 100% 来自公开真实气象快照（JMA GSM 日前预报与 ERA5 再分析各 26,304 小时，SHA-256 锁定），但光伏目标功率 y_true_kw 为物理模型参考功率（非 SCADA 电站实测）——占比与口径分开披露。
 > **核验状态说明**：`已复核` 表示于 2026-12-29 在线打开官方来源页核对过原文文号、数值或许可条款；`演示参数` 表示模型人为设定的演示假设（非外部实测事实）；`待核验` 表示外部线索尚未核到官方原页原文，强制不进入基准模型。
 
-| 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 |
-| --- | --- | --- | --- | --- | --- | --- |
-| JMA GSM 日前数值天气预报公开快照（模型 NWP 输入） | Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）（26304 小时（2022-01-01 至 2024-12-31 含闰年2月29日）） | 2022-01-01 至 2024-12-31（固定版本快照） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/previous-runs-api) |
-| ERA5 再分析气象公开快照（历史气象/参考输入） | Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%（26304 小时（2022-01-01 至 2024-12-31）） | 2022-01-01 至 2024-12-31（北京 39.9N, 116.4E） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/historical-weather-api) |
-| 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
-| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布于 OEDI（DOI 版本） | 官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) |
-| WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示） | 外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束） | 许可条款以官网当前版本为准（本次未核到原页） | 非商业类许可限制线索（CC BY-NC 类，禁止商用；严禁未经授权再分发原始数据） | 待核验 | 否 | [原页](https://dkasolarcentre.com.au/historical-data/download) |
-| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
-| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（17520 小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
+| 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| JMA GSM 日前数值天气预报公开快照（模型 NWP 输入） | Open-Meteo Previous Runs API 的 JMA GSM 24h 日前预报小时快照，占模型预报气象输入 100%（公开再预报非本站实测）（26304 小时（2022-01-01 至 2024-12-31 含闰年2月29日）） | 2022-01-01 至 2024-12-31（固定版本快照） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；Open-Meteo 免费 API 服务仅限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/previous-runs-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希；重新下载见脚本参数 |
+| ERA5 再分析气象公开快照（历史气象/参考输入） | Open-Meteo Historical Archive API（ERA5）小时级辐照、温度、风、云量快照，占历史气象参考输入 100%（26304 小时（2022-01-01 至 2024-12-31）） | 2022-01-01 至 2024-12-31（北京 39.9N, 116.4E） | 气象数据 CC BY 4.0（署名 Weather data by Open-Meteo.com）；免费 API 服务限非商业用途 | 已复核 | 是 | [原页](https://open-meteo.com/en/docs/historical-weather-api) | python scripts/fetch_public_weather.py --verify-only 离线校验哈希 |
+| 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast) | 代码内 prepare_forecast_dataset 自动生成或用户上传含功率 CSV 重训 |
+| NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布于 OEDI（DOI 版本） | 官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) | 从 OEDI 页面或 DOI 下载公开 CSV/元数据，清洗为模板格式后用本仓“上传 CSV 重训”功能评估 |
+| WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示） | 外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束） | 许可条款以官网当前版本为准（本次未核到原页） | 非商业许可线索（风险清单记 CC BY-NC-SA 4.0，非商业且需相同方式共享；官网原页待核） | 待核验 | 否 | [原页](https://dkasolarcentre.com.au/historical-data/download) | 仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据 |
+| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) | 关闭 perturbation 后调用 clean_physics_ac_power_kw |
+| 防泄漏切分样本小时数守恒手算（历史池 17,520 h = 训练 14,016 + 验证 3,504） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（17520 小时（2022–2023 历史池总时长；训练 14,016 + 验证 3,504 h）） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) | split_time_series 掩码计数求和 |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 8. 关键技术问题与口径说明（指标对应本仓库实跑输出）

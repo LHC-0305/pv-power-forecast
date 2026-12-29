@@ -85,11 +85,11 @@
       "source_org": "DKASC / Charles Darwin University（具体数据集条款待官网核对）",
       "url": "https://dkasolarcentre.com.au/historical-data/download",
       "version_or_date": "许可条款以官网当前版本为准（本次未核到原页）",
-      "license": "非商业类许可限制线索（CC BY-NC 类，禁止商用；严禁未经授权再分发原始数据）",
+      "license": "非商业许可线索（风险清单记 CC BY-NC-SA 4.0，非商业且需相同方式共享；官网原页待核）",
       "download_method": "仅人工访问官网阅读许可条款后自行下载使用，本仓不分发、不内置其数据",
       "verification_status": "待核验",
       "used_in_model": false,
-      "evidence_note": "本次 web_fetch 访问该下载页被合规策略拦截，未能直接核实官方许可条款原文；按红线标待核验、不进入模型。特别提醒：非商业（NC）数据禁止用于商业咨询或商业产品，且即便 CC BY-NC 也须遵守 ShareAlike 等附加义务，不可直接打包进 MIT 开源数据分发。"
+      "evidence_note": "数据包风险清单记录其许可为 CC BY-NC-SA 4.0（含 NC 非商业与 SA 相同方式共享义务），并提示其与第三方 CC BY 数据存在许可冲突线索；本次 web_fetch 访问官网下载/许可页被访问策略拦截，未能直接读到官方许可原文，故按红线保持待核验、不进入基准模型（used_in_model=False）。非商业（NC）数据禁止直接用于商业咨询或商业产品，本仓亦不分发、不内置其原始数据。"
     },
     {
       "id": "hand_physics_clear_sky_86kw",
