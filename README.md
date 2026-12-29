@@ -318,6 +318,8 @@ pv-power-forecast/
 | 光伏目标功率口径（y_true_kw 非 SCADA 实测） | 模型预测目标功率由光伏物理模型（辐照/温度→功率）计算生成，属于物理模型参考功率 | v0.1.0 当前公开版本口径 | MIT License（物理模型计算结果，非电站实测 SCADA 数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
 | NREL PVDAQ 公共光伏实测数据集（外部真实 SCADA 推荐源） | 美国 NREL 光伏数据获取计划公开数据集（含实验及商业电站系统元数据、性能时间序列与部分环境传感器数据）（DOI 10.25984/1846021 数据集 DOI） | 2021-12-21 发布于 OEDI（DOI 版本） | 官方页 License 明确链接 CC BY 4.0（可商用与非商用，须署名） | 已复核 | 否 | [原页](https://data.openei.org/submissions/4568) |
 | WCPD / DKASC 光伏阵列公开数据集（非商业许可红线提示） | 外部调研报告提及的澳大利亚光伏阵列公开数据集（许可与再分发受非商业条款约束） | 许可条款以官网当前版本为准（本次未核到原页） | 非商业类许可限制线索（CC BY-NC 类，禁止商用；严禁未经授权再分发原始数据） | 待核验 | 否 | [原页](https://dkasolarcentre.com.au/historical-data/download) |
+| 纯物理光伏功率手算例（关闭运行扰动、标准测试温度） | 100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW（86.0 kW） | v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14） | MIT License（纯物理手算算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
+| 防泄漏切分样本小时数守恒手算（14,016+3,504+8,784=26,304） | 训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏（26304 小时） | v0.1.0 当前默认切分比例 | MIT License（切分对账） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-power-forecast) |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 8. 关键技术问题与口径说明（指标对应本仓库实跑输出）

@@ -90,6 +90,48 @@
       "verification_status": "待核验",
       "used_in_model": false,
       "evidence_note": "本次 web_fetch 访问该下载页被合规策略拦截，未能直接核实官方许可条款原文；按红线标待核验、不进入模型。特别提醒：非商业（NC）数据禁止用于商业咨询或商业产品，且即便 CC BY-NC 也须遵守 ShareAlike 等附加义务，不可直接打包进 MIT 开源数据分发。"
+    },
+    {
+      "id": "hand_physics_clear_sky_86kw",
+      "name": "纯物理光伏功率手算例（关闭运行扰动、标准测试温度）",
+      "metric_or_scope": "100 kWp 装机、斜面辐照 POA=1000 W/m²、电池温度恰为 25°C、系统损耗 14% 时，手算功率 100×(1000/1000)×(1-0.004×0)×(1-0.14)=86.0 kW",
+      "value": 86.0,
+      "unit": "kW",
+      "source_org": "pv_forecast.physics.clean_physics_ac_power_kw",
+      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "version_or_date": "v0.1.0（PhysicsParams 默认 gamma=-0.004、sys_loss=0.14）",
+      "license": "MIT License（纯物理手算算例）",
+      "download_method": "关闭 perturbation 后调用 clean_physics_ac_power_kw",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "当环境温度取 -6.25°C、POA=1000 W/m² 时由 NOCT=45°C 公式反推电池温度 T_cell 精确等于 25.0°C；此时温度修正项为 1，手算 P = 100 kWp × 1.0 × 1.0 × (1 − 0.14) = 86.0 kW，代码输出精确 [86.] kW。（本条目为模型演示算例与边界说明。）",
+      "model_values": {
+        "poa_wm2": 1000.0,
+        "temp_air_c": -6.25,
+        "t_cell_c": 25.0,
+        "p_ac_kw": 86.0
+      }
+    },
+    {
+      "id": "hand_split_hour_conservation",
+      "name": "防泄漏切分样本小时数守恒手算（14,016+3,504+8,784=26,304）",
+      "metric_or_scope": "训练 14,016 h + 验证 3,504 h + 独立测试 8,784 h 合计等于两年半+全年气象总样本 26,304 h，无重叠无遗漏",
+      "value": 26304,
+      "unit": "小时",
+      "source_org": "split_time_series 实跑切分掩码",
+      "url": "https://github.com/LHC-0305/pv-power-forecast",
+      "version_or_date": "v0.1.0 当前默认切分比例",
+      "license": "MIT License（切分对账）",
+      "download_method": "split_time_series 掩码计数求和",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "手算：14,016 + 3,504 = 17,520 h（占全部 26,304 h 的 66.67%，即 2/3 历史池口径，另含前段训练+验证结构）；17,520 + 8,784 = 26,304 h。注意历史训练+验证合计 17,520 h 恰为 2022-01-01 至 2023-12-31 两个平年的 17,520 小时（365×24×2=17,520）！切分边界 2023-08-08 位于第 2 年内部，val 结束恰对齐 2023-12-31 23:00，测试集为完整 2024 闰年 8,784 h。（本条目为模型演示算例与边界说明。）",
+      "model_values": {
+        "train_h": 14016,
+        "val_h": 3504,
+        "test_h": 8784,
+        "total_h": 26304
+      }
     }
   ]
 }

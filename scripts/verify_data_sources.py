@@ -147,6 +147,35 @@ def repo_extra_checks(data: dict) -> None:
     assert by_id["pvdaq_official_scada_ccby"]["used_in_model"] is False
     assert by_id["wcpd_noncommercial_license_pending"]["used_in_model"] is False
 
+    # BEGIN extra handcheck hook
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    import numpy as _np
+
+    from pv_forecast.data import load_nwp_forecast as _lnwp
+    from pv_forecast.data import load_public_weather as _lera
+    from pv_forecast.data import prepare_forecast_dataset as _prep
+    from pv_forecast.data import split_time_series as _sts
+    from pv_forecast.physics import PhysicsParams as _PP
+    from pv_forecast.physics import cell_temperature_c as _ctc
+    from pv_forecast.physics import clean_physics_ac_power_kw as _cleanp
+
+    _p = _PP(enable_operational_perturbation=False)
+    assert abs(float(_ctc(_np.array([-6.25]), _np.array([1000.0]), noct_c=_p.noct_c)[0]) - 25.0) < 1e-12
+    assert abs(float(_cleanp(_np.array([1000.0]), _np.array([-6.25]), _p)[0]) - 86.0) < 1e-12
+    _ds = _prep(_lnwp()[0], _PP(), obs_weather=_lera()[0])
+    _m = _sts(_ds)
+    _hm = {s["id"]: s for s in data["sources"]}["hand_split_hour_conservation"]["model_values"]
+    assert (
+        int(_m["train"].sum()) == _hm["train_h"]
+        and int(_m["val"].sum()) == _hm["val_h"]
+        and int(_m["test"].sum()) == _hm["test_h"]
+    )
+    assert int(_m["train"].sum()) + int(_m["val"].sum()) + int(_m["test"].sum()) == _hm["total_h"] == 26304
+    # END extra handcheck hook
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""
