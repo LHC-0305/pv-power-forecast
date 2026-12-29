@@ -174,6 +174,20 @@ def repo_extra_checks(data: dict) -> None:
         and int(_m["test"].sum()) == _hm["test_h"]
     )
     assert int(_m["train"].sum()) + int(_m["val"].sum()) + int(_m["test"].sum()) == _hm["total_h"] == 26304
+    # BEGIN extra handcheck hook
+    _hm2 = {s["id"]: s for s in data["sources"]}["hand_split_hour_conservation"]["model_values"]
+    assert _hm2["pool_h"] == _hm2["train_h"] + _hm2["val_h"] == 17520
+    _ts_d = _ds["timestamp"]
+    _y_col = "y_true_kw"
+    assert int((_ts_d < __import__("pandas").Timestamp("2024-01-01")).sum()) == 17520
+    for _key, _mk in (("train", "train_mean_kw"), ("val", "val_mean_kw"), ("test", "test_mean_kw")):
+        assert round(float(_ds.loc[_m[_key], _y_col].mean()), 3) == _hm2[_mk], (
+            f"{_key} 平均功率与来源表不一致"
+        )
+    assert _ts_d[_m["train"]].min() == __import__("pandas").Timestamp("2022-01-01 00:00")
+    assert _ts_d[_m["train"]].max() == __import__("pandas").Timestamp("2023-08-07 23:00")
+    assert _ts_d[_m["val"]].max() == __import__("pandas").Timestamp("2023-12-31 23:00")
+    # END fix_block
     # END extra handcheck hook
 
 
