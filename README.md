@@ -204,6 +204,7 @@ Windows 用户也可直接双击 `start.bat`（自动创建 `.venv`、按 requir
 ```bash
 pip install -r requirements-dev.txt
 ruff check .
+python3 scripts/verify_data_sources.py --check
 pytest -q
 ```
 
@@ -466,12 +467,12 @@ python examples/run_probabilistic_demo.py             # 示例脚本：打印指
 <!-- QUANTILE_RAMP_SECTION_START -->
 ### 多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
 
-> 数据口径与上一轮一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 4393 h，白天零值占比 0.43%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
+> 数据口径与概率预测基线一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 4393 h，白天零值占比 0.43%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
 
 #### 1. 校准对象与可复算公式
 
 - **残差分位偏移（只在训练后验证集白天子集计算，绝不触碰 2024 测试标签）**：对名义分位 $\tau$，残差 $r_i = y_i - \hat{q}_\tau(x_i)$ 升序排序后取第 $k = \min(n, \max(1, \lceil n\tau \rceil))$ 个次序统计量作为偏移量 $\delta_\tau = s_{(k)}$，修正分位 $\tilde{q}_\tau(x) = \hat{q}_\tau(x) + \delta_\tau$。
-- **非交叉重排（Rearrangement）与物理边界**：对每一样本的 7 个分位值做跨分位升序排序（`np.sort`），再截断到 $[0, P_{\text{cap}}]$、夜间锁死为 $0$。注意排序重排只改变各位置上的值集合，**原 Q50 模型预测在未重排前与上一轮逐位相同**（差 `0.0`）。
+- **非交叉重排（Rearrangement）与物理边界**：对每一样本的 7 个分位值做跨分位升序排序（`np.sort`），再截断到 $[0, P_{\text{cap}}]$、夜间锁死为 $0$。注意排序重排只改变各位置上的值集合，**原 Q50 模型预测在未重排前与基线逐位相同**（差 `0.0`）。
 - **PIT（概率积分变换）诊断**：由有序分位节点 $(\hat{q}_\tau, \tau)$ 在支撑 $[0, P_{\text{cap}}]$ 上分段线性插值估计条件 CDF $\hat{F}(y)$，计算 PIT 序列相对 $\text{Uniform}(0,1)$ 的双侧 Kolmogorov–Smirnov 距离 $D = \max_i \max\big(\frac{i}{n} - u_{(i)},\, u_{(i)} - \frac{i-1}{n}\big)$。若预测分布完全校准且条件连续，PIT 应服从均匀分布（$D \to 0$）。
 - **直接爬坡事件概率**：直接对一阶差分目标 $\Delta P_t = P_t - P_{t-1}$（物理支撑 $[-P_{\text{cap}}, +P_{\text{cap}}]$）训练 7 个分位数 HGB 模型（训练样本要求 $t$ 与 $t-1$ 均在训练块内，杜绝跨切分边界泄漏）。由 CDF 插值直接估计双侧越限概率：
   \[
@@ -502,7 +503,7 @@ python examples/run_probabilistic_demo.py             # 示例脚本：打印指
 
 #### 3. 爬坡预警对比（固定物理阈值 20.00 kW，测试集真实事件 156 个）
 
-PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与上一轮 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `0.0`（逐位一致）。
+PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与基线 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `0.0`（逐位一致）。
 
 | 爬坡策略 | 阈值规则 | 优选阈值 | PR_AUC平均精度 | 测试集Precision | 测试集Recall | 测试集F1 | 上行Recall | 下行Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

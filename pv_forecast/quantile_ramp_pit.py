@@ -8,9 +8,9 @@
   测试集（test）只做一次最终评估；所有特征均为 NWP 预报量、天文几何量或日前预测的 P50 轨迹，
   不包含任何未来实测功率或 t 时刻实测功率。
 
-与上一轮基准（probabilistic.py）的严格对账：
-- 本模块单线程拟合 Q50 得到的未重排中位数 ``p50_raw`` 与上一轮 ``run_probabilistic_benchmark``
-  的 ``med_post`` 完全一致，因此固定物理阈值下的 P50 爬坡 Precision/Recall/F1 与上一轮 ``ramp_table``
+与概率预测基线（probabilistic.py）的严格对账：
+- 本模块单线程拟合 Q50 得到的未重排中位数 ``p50_raw`` 与基线 ``run_probabilistic_benchmark``
+  的 ``med_post`` 完全一致，因此固定物理阈值下的 P50 爬坡 Precision/Recall/F1 与基线 ``ramp_table``
   严格相等（运行末尾自动断言最大差 < 1e-12）。
 - 独立训练的多个分位模型存在分位交叉（crossing），区间/CDF 评估前做非交叉重排（rearrangement），
   但重排会改变部分样本的中位数次序值，因此点预测与 P50 差分基线始终使用未重排的真实 Q50 输出。
@@ -377,7 +377,7 @@ def run_quantile_ramp_pit_benchmark(
     """多分位校准（PIT/KS/可靠性）与直接爬坡分布建模跃迁概率预警一站式实测基准。
 
     返回 reliability_table、calibration_summary、ramp_table（6 策略统一口径，含阈值无关 PR-AUC、
-    固定物理基线与消融对照）与 test_detail。内部断言 P50 固定物理阈值指标与上一轮 ramp_metrics
+    固定物理基线与消融对照）与 test_detail。内部断言 P50 固定物理阈值指标与基线 ramp_metrics
     一致（差 < 1e-12）。
     """
     qs = sorted({float(q) for q in quantiles} | {0.5})
@@ -577,7 +577,7 @@ def run_quantile_ramp_pit_benchmark(
         abs(float(row_p50_fixed["测试集Precision"]) - float(rm_p50_ref["event_precision"])),
     )
     if crosscheck_diff > 1e-12:
-        raise ArithmeticError(f"P50 固定阈值爬坡指标与上一轮 ramp_metrics 不一致：{crosscheck_diff}")
+        raise ArithmeticError(f"P50 固定阈值爬坡指标与基线 ramp_metrics 不一致：{crosscheck_diff}")
 
     ts_test = dataset.loc[te, "timestamp"].to_numpy()
     detail = pd.DataFrame(

@@ -504,7 +504,9 @@ def export() -> None:
         for p in problems:
             print("[FAIL]", p)
         raise SystemExit(2)
-    print("[OK] 深度分析 概率预测与保形校准基准已导出并校验通过：2 张 PNG + JSON advanced 键 + README 高级章节。")
+    print(
+        "[OK] 深度分析 概率预测与保形校准基准已导出并校验通过：2 张 PNG + JSON advanced 键 + README 高级章节。"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -142,8 +142,8 @@ def bench_small():
     )
 
 
-def test_benchmark_live_internal_invariants_and_round1_crosscheck(bench_small):
-    """实时基准：6 行策略、P50 固定阈值与上一轮 ramp_metrics 差为 0、混淆矩阵守恒、覆盖均值对账。"""
+def test_benchmark_live_internal_invariants_and_baseline_crosscheck(bench_small):
+    """实时基准：6 行策略、P50 固定阈值与基线 ramp_metrics 差为 0、混淆矩阵守恒、覆盖均值对账。"""
     assert len(bench_small["ramp_table"]) == 6
     assert bench_small["crosscheck_p50_fixed_threshold_max_diff_vs_baseline"] == 0.0
     rel = bench_small["reliability_table"]

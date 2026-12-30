@@ -4,7 +4,7 @@
 用法：
     python scripts/export_quantile_ramp_deepening.py          # 实时重算并写出 PNG / JSON / README QUANTILE_RAMP 区块
     python scripts/export_quantile_ramp_deepening.py --check  # 纯标准库离线秒级一致性核验
-不改动第一轮 ``probabilistic_results.json`` 与原 README 区块，也不覆盖 01–06 原图。
+不改动基线 ``probabilistic_results.json`` 与原 README 区块，也不覆盖 01–06 原图。
 """
 
 from __future__ import annotations
@@ -125,12 +125,12 @@ def render_section_md(raw: dict) -> str:
     return f"""
 ### 多分位残差校准（PIT 诊断）与直接一阶差分 ΔP 概率建模（爬坡预警跃迁）
 
-> 数据口径与上一轮一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 {cal["n_daytime_test"]} h，白天零值占比 {cal["daytime_zero_target_share_pct"]:.2f}%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
+> 数据口径与概率预测基线一致：NWP 采用 Open-Meteo JMA GSM 提前 24h 预报快照（CC BY 4.0），参考功率为 ERA5 实测气象驱动物理链模型输出（非电站 SCADA 实测）；测试集严格为 2024 年独立时段（白天样本 {cal["n_daytime_test"]} h，白天零值占比 {cal["daytime_zero_target_share_pct"]:.2f}%）。所有分位数模型用 `threadpool_limits(1)` 单线程拟合保证跨运行逐位确定性。
 
 #### 1. 校准对象与可复算公式
 
 - **残差分位偏移（只在训练后验证集白天子集计算，绝不触碰 2024 测试标签）**：对名义分位 $\\tau$，残差 $r_i = y_i - \\hat{{q}}_\\tau(x_i)$ 升序排序后取第 $k = \\min(n, \\max(1, \\lceil n\\tau \\rceil))$ 个次序统计量作为偏移量 $\\delta_\\tau = s_{{(k)}}$，修正分位 $\\tilde{{q}}_\\tau(x) = \\hat{{q}}_\\tau(x) + \\delta_\\tau$。
-- **非交叉重排（Rearrangement）与物理边界**：对每一样本的 7 个分位值做跨分位升序排序（`np.sort`），再截断到 $[0, P_{{\\text{{cap}}}}]$、夜间锁死为 $0$。注意排序重排只改变各位置上的值集合，**原 Q50 模型预测在未重排前与上一轮逐位相同**（差 `0.0`）。
+- **非交叉重排（Rearrangement）与物理边界**：对每一样本的 7 个分位值做跨分位升序排序（`np.sort`），再截断到 $[0, P_{{\\text{{cap}}}}]$、夜间锁死为 $0$。注意排序重排只改变各位置上的值集合，**原 Q50 模型预测在未重排前与基线逐位相同**（差 `0.0`）。
 - **PIT（概率积分变换）诊断**：由有序分位节点 $(\\hat{{q}}_\\tau, \\tau)$ 在支撑 $[0, P_{{\\text{{cap}}}}]$ 上分段线性插值估计条件 CDF $\\hat{{F}}(y)$，计算 PIT 序列相对 $\\text{{Uniform}}(0,1)$ 的双侧 Kolmogorov–Smirnov 距离 $D = \\max_i \\max\\big(\\frac{{i}}{{n}} - u_{{(i)}},\\, u_{{(i)}} - \\frac{{i-1}}{{n}}\\big)$。若预测分布完全校准且条件连续，PIT 应服从均匀分布（$D \\to 0$）。
 - **直接爬坡事件概率**：直接对一阶差分目标 $\\Delta P_t = P_t - P_{{t-1}}$（物理支撑 $[-P_{{\\text{{cap}}}}, +P_{{\\text{{cap}}}}]$）训练 7 个分位数 HGB 模型（训练样本要求 $t$ 与 $t-1$ 均在训练块内，杜绝跨切分边界泄漏）。由 CDF 插值直接估计双侧越限概率：
   \\[
@@ -153,7 +153,7 @@ def render_section_md(raw: dict) -> str:
 
 #### 3. 爬坡预警对比（固定物理阈值 {raw["ramp_threshold_kw"]:.2f} kW，测试集真实事件 {int(r_dir["真实事件数"])} 个）
 
-PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与上一轮 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `{raw["crosscheck_p50_fixed_threshold_max_diff_vs_baseline"]:.1f}`（逐位一致）。
+PR-AUC 采用 **Average Precision（AP）** 口径（对所有阈值无关地综合排序质量）；除两个显式“固定物理阈值”行外，其余策略报警阈值只在验证集上按 F1 优选，再原封不动应用到 2024 测试集。P50 差分固定阈值基线与基线 `ramp_metrics` 的 Precision/Recall/F1 最大差 = `{raw["crosscheck_p50_fixed_threshold_max_diff_vs_baseline"]:.1f}`（逐位一致）。
 
 {md_table(ramp, ramp_cols, digits=4)}
 
@@ -307,7 +307,7 @@ def plot_figures(raw: dict) -> list[str]:
             s_dir,
             "#E45756",
             "-",
-            "直接 ΔP 分位概率（本轮新增）",
+            "直接 ΔP 分位概率（增量补充）",
             next(r for r in raw["ramp_table"] if r["爬坡策略"] == STRAT_NAMES[5]),
         ),
     ]:
@@ -382,7 +382,9 @@ def check_existing() -> list[str]:
     """纯标准库离线核验：JSON↔README、PNG 存在、混淆矩阵对账、F1 恒等式、α 优选一致性与跨轮基线差。"""
     problems: list[str] = []
     if not OUT_JSON.exists():
-        return ["缺少 docs/quantile_ramp_deepening_results.json，请先运行 python scripts/export_quantile_ramp_deepening.py"]
+        return [
+            "缺少 docs/quantile_ramp_deepening_results.json，请先运行 python scripts/export_quantile_ramp_deepening.py"
+        ]
     doc = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     r2 = doc.get("quantile_ramp_deepening")
     if not isinstance(r2, dict):
@@ -392,7 +394,9 @@ def check_existing() -> list[str]:
     expected_block = f"{START_MARK}\n{r2['section_md'].strip()}\n{END_MARK}"
     m = re.search(re.escape(START_MARK) + r".*?" + re.escape(END_MARK), readme, flags=re.S)
     if not m or m.group(0) != expected_block:
-        problems.append("README 的 QUANTILE_RAMP_SECTION 区块与 quantile_ramp_deepening_results.json 中的 section_md 不一致")
+        problems.append(
+            "README 的 QUANTILE_RAMP_SECTION 区块与 quantile_ramp_deepening_results.json 中的 section_md 不一致"
+        )
     for s in r2.get("check_strings", []):
         if s not in readme:
             problems.append(f"README 缺少分位数与爬坡深化结果字符串：{s[:80]}")
@@ -434,7 +438,7 @@ def check_existing() -> list[str]:
             problems.append(f"策略 {r['爬坡策略']} P+R=0 但 F1 非零")
 
     if raw.get("crosscheck_p50_fixed_threshold_max_diff_vs_baseline", 1.0) > 1e-12:
-        problems.append("P50 固定阈值爬坡指标与第一轮 ramp_metrics 差异超过 1e-12")
+        problems.append("P50 固定阈值爬坡指标与基线 ramp_metrics 差异超过 1e-12")
     ag = raw.get("val_alpha_grid_pr_auc", {})
     if ag and not math.isclose(
         float(raw.get("best_ensemble_val_pr_auc", -1)), max(ag.values()), rel_tol=0.0, abs_tol=1e-12
@@ -444,7 +448,7 @@ def check_existing() -> list[str]:
 
 
 def export() -> None:
-    """实时运行 P2 分位数与爬坡深化基准并写出 PNG、docs/quantile_ramp_deepening_results.json 与 README 专属区块。"""
+    """实时运行分位数与爬坡深化基准并写出 PNG、docs/quantile_ramp_deepening_results.json 与 README 专属区块。"""
     from pv_forecast.config import FEATURE_MODE_NWP, ModelParams, PhysicsParams
     from pv_forecast.data import load_nwp_forecast, load_public_weather, prepare_forecast_dataset
     from pv_forecast.quantile_ramp_pit import run_quantile_ramp_pit_benchmark
@@ -518,7 +522,9 @@ def export() -> None:
         for p in problems:
             print("[FAIL]", p)
         raise SystemExit(2)
-    print("[OK] 深化模块基准导出并校验通过：07/08 PNG + docs/quantile_ramp_deepening_results.json + README QUANTILE_RAMP 区块。")
+    print(
+        "[OK] 深化模块基准导出并校验通过：07/08 PNG + docs/quantile_ramp_deepening_results.json + README QUANTILE_RAMP 区块。"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -534,7 +540,9 @@ def main(argv: list[str] | None = None) -> int:
             for p in problems:
                 print("[FAIL]", p)
             return 1
-        print("[OK] 深度分析 分位数与爬坡深化 quantile_ramp_deepening_results.json / README / PNG / 混淆矩阵与 F1 恒等式核验全部一致。")
+        print(
+            "[OK] 深度分析 分位数与爬坡深化 quantile_ramp_deepening_results.json / README / PNG / 混淆矩阵与 F1 恒等式核验全部一致。"
+        )
         return 0
     export()
     return 0
