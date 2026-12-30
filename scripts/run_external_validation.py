@@ -115,7 +115,7 @@ def build_pvdaq_model_frame(hourly: pd.DataFrame, nameplate_kw: float) -> pd.Dat
     out["temp_lag_1h"] = tmp.to_numpy()
     ts_target = out["timestamp"]
     hr = ts_target.dt.hour.to_numpy(dtype=float)
-    doy = ts_target.dt.dayofyear.to_numpy(dtype=float)
+    doy = ts_target.dt.day_of_year.to_numpy(dtype=float)
     out["hour_sin"] = np.sin(2.0 * np.pi * hr / 24.0)
     out["hour_cos"] = np.cos(2.0 * np.pi * hr / 24.0)
     out["doy_sin"] = np.sin(2.0 * np.pi * doy / 365.25)

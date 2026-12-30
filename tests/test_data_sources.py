@@ -40,8 +40,8 @@ def test_verify_data_sources_and_snapshot_hashes() -> None:
 
 
 def test_version_rule_and_chronological_split_no_leakage() -> None:
-    """包版本为 0.1.0 且训练/验证/测试三段时间严格递增、互不相交、样本数对账。"""
-    assert __version__ == "0.1.0"
+    """包版本为 0.2.0 且训练/验证/测试三段时间严格递增、互不相交、样本数对账。"""
+    assert __version__ == "0.2.0"
     nwp, _ = load_nwp_forecast()
     era5, _ = load_public_weather()
     dataset = prepare_forecast_dataset(nwp, PhysicsParams(), obs_weather=era5)
