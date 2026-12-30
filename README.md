@@ -206,6 +206,10 @@ pip install -r requirements-dev.txt
 ruff check .
 python3 scripts/verify_data_sources.py --check
 pytest -q
+
+<!-- BEGIN:TEST_COUNT -->
+> **测试计数声明（两种口径分开，勿混用）**：`pytest --collect-only` 实测收集测试项数 **89** 项；源码 AST 统计的 `test_*` 函数定义数为 **82** 个（差值 7 项来自参数化 `parametrize` 展开；含新增外部数据校验测试 8 个函数）。全量通过数以实跑 `pytest -q` 汇总行为准。
+<!-- END:TEST_COUNT -->
 ```
 
 > **跨平台数值可复现性说明（Windows MSVC vs Linux GCC 实测定量结果）**：本仓库默认参数训练 `RandomForest(n_estimators=100, max_depth=16, min_samples_leaf=2, random_seed=42)`。在相同依赖版本（scikit-learn 1.9.1 / scipy 1.17.1 / numpy 2.4.6 / pandas 3.1.2）下：
@@ -289,6 +293,8 @@ pv-power-forecast/
 - Historical Weather（再分析）文档：`https://open-meteo.com/en/docs/historical-weather-api`
 - Open-Meteo 许可说明：`https://open-meteo.com/en/licence`（CC BY 4.0）与服务条款：`https://open-meteo.com/en/terms`（免费接口面向非商业用途；仓库附带的是带 CC BY 4.0 署名的公开数据离线快照，商用部署前请核对最新 API 条款或改用商业订阅）。
 
+> 其他已评估但未采用的光伏数据集与机构线索（DKASC 许可与断点证据等级、AEMO 4 秒单站序列口径纠正、PVOutput、GEFCom2014-Solar 等）已集中登记于 [`docs/已评估未采用数据集清单.md`](docs/已评估未采用数据集清单.md)（仅登记备查，不接入模型与基准）。
+
 ### 为什么不使用其他候选源（全部实测核实，非凭空判断）
 - **欧盟 JRC PVGIS 光伏实测/功率库**：项目开发期间（2026 年 12 月下旬）PVGIS 官方服务停机维护，官网说明暂停至 1 月 4 日（维护说明页：`https://joint-research-centre.ec.europa.eu/temporary-unavailability-services_en`），因此未把 PVGIS 作为本仓库运行依赖，保证离线克隆即可复现。
 - **Open-Meteo Historical Forecast API（不带 `_previous_dayN` 后缀）**：官方文档说明该序列是把每次起报后的最初几小时（提前量约 1–6h）拼接而成，官方原文称其精度“接近实测”（`nearly as accurate as direct measurements`，见 `https://open-meteo.com/en/docs/historical-forecast-api`）。拿它当日前预测输入会把预测任务变得过易，因此**刻意不用它充当日前输入**。
@@ -353,7 +359,80 @@ pv-power-forecast/
 | 光伏参数待核验留痕 #50：Sunpro SPDG585-600W γ −0.30%/°C | Sunpro SPDG585-600W γ −0.30%/°C｜Sunpro SPDG585-600W γ −0.30%/°C | GoSolar PH评测转引 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://gosolarph.com/reviews/sunpro-solar-review/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
 | 光伏参数待核验留痕 #69：远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | 远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核｜远方/近阴影需3D建模；平坦开阔远方遮挡≈0；国内冬至间距年化%待核 | PVsyst官方文档/Heaven博客 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://www.pvsyst.com/help-pvsyst7/) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
 | 光伏参数待核验留痕 #70：积雪默认0%；高纬/高海拔12–2月可达10–30% | 积雪默认0%；高纬/高海拔12–2月可达10–30%｜积雪默认0%；高纬/高海拔12–2月可达10–30% | PVWatts v8 Snow/SurgePV转引NREL研究 | 引用公开网页/标准元数据参数作待核验线索登记，不复制分发原文 | 待核验 | 否 | [原页](https://pvwatts.nlr.gov/docs/help_system_sysloss.php) | 公开网页/标准平台查询（部分原文受限或需购买，未下载正文） |
+| NREL PVDAQ（AWS OEDI 数据湖 Parquet 流）真实 SCADA 外部对照数据集 | Site 33（铭牌 2.4 kW，2018-2022）与 Site 10（铭牌 1.12 kW，2015-2019）小时级实测交流功率与 POA 辐照/温度；开发者自拉取，不混入原基准训练｜自拉取小时聚合子集 SHA-256 与选站熔断锁定（2 站均过熔断） | 数据拉取与许可核查日期 2026-12-30（DOI 10.25984/1846021） | 双许可并存：data.gov 页标 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；AWS Open Data Registry 对 oedi-data-lake 标 CC BY 3.0 US（https://creativecommons.org/licenses/by/3.0/us/），NOTICE 双署名 | 已复核 | 否 | [原页](https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets) | python scripts/fetch_pvdaq_external.py --out-dir data/external_cache/pvdaq（S3 免鉴权 HTTPS 自拉取；--verify-only 离线校验 SHA-256 与熔断），本体不入 git |
+| PVOD v1.0 中国 10 站实测光伏功率数据集（ScienceDB，自拉取 blocked） | 中国 10 站光伏出力序列（元数据 271,968 条、15 min、UTC 时间戳、LMD 同址实测 7 特征 + NWP 7 特征）；仅允许 lmd_* 入特征｜官方 MD5 5cb8ebfb4cdc99973deacf1bea8bacc3，zip 7983824 B；当前下载状态 blocked（未出对照指标） | V5（v1.0，5.0.0；元数据核查日期 2026-12-30） | ScienceDB 原页明示 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）与正文 Note「only for scientific research purposes」科研注记并存；按更严者开发者自拉取 + 校验和 + 引用，不随仓镜像本体 | 待核验 | 否 | [原页](https://www.scidb.cn/en/detail?dataSetId=f8f3d7af144f441795c5781497e56b62) | 需登录 ScienceDB 账号并申请 ftp.scidb.cn:2121 只读 FTP 凭据人工下载 PVODatasets_v1.0.zip，放至 data/external_cache/pvod/ 后运行 scripts/fetch_pvod_external.py --zip <路径> 校验 MD5 |
 <!-- END:DATA_SOURCE_TABLE -->
+
+### 真实电站 SCADA 外部对照：PVDAQ（已实跑）与 PVOD（自拉取 + 当前 blocked）
+
+> **口径隔离铁律**：本仓默认目标序列仍为**物理模型参考功率（非实测 SCADA）**，原基准指标（随机森林 **R² 0.9392** 等）**保持不动、不替换、不与外部对照指标混算**。以下对照表使用真实电站 SCADA 实测交流功率，与原基准**分表呈现、口径不同、不可直接比较高低**。合成/物理参考目标声明不撤。
+
+#### PVDAQ（NREL / AWS OEDI 数据湖）：双许可署名、自拉取校验和与选站熔断
+
+- **双许可并列与署名（原文链接）**：
+  - data.gov 原页 `https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets` 的 `license` 字段明示 **CC BY 4.0**：`https://creativecommons.org/licenses/by/4.0/`；
+  - AWS Open Data Registry `https://registry.opendata.aws/oedi-data-lake/` 对 `oedi-data-lake` 明示 **Creative Commons Attribution 3.0 United States License（CC BY 3.0 US）**：`https://creativecommons.org/licenses/by/3.0/us/`。
+  - 两处许可版本差异并存属实（核查与拉取访问日期均为 **2026-12-30**），双署名与两处许可链接已并列写入根目录 `NOTICE`。
+- **引用格式（Deline et al. 2021）**：`Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021). Photovoltaic Data Acquisition (PVDAQ) Public Datasets. DOE Open Energy Data Initiative (OEDI)/NREL. DOI: 10.25984/1846021`。另附 AWS 页面要求的署名行：`Department of Energy's Open Energy Data Initiative (OEDI) was accessed on 2026-12-30 from https://registry.opendata.aws/oedi-data-lake.`
+- **自拉取脚本与期望校验和（不往仓塞大数据本体）**：
+  - 拉取命令：`python scripts/fetch_pvdaq_external.py --out-dir data/external_cache/pvdaq`（S3 免鉴权 HTTPS `https://oedi-data-lake.s3.amazonaws.com/pvdaq/parquet/pvdata/` 拉取日 parquet 聚合为本地小时 CSV，缓存目录已 `.gitignore`，**原始 parquet 与小时 CSV 均不入 git 分发**）。
+  - 离线校验命令：`python scripts/fetch_pvdaq_external.py --out-dir data/external_cache/pvdaq --verify-only`（核对期望 SHA-256 与跨年熔断）。
+  - 期望小时聚合 CSV SHA-256（脚本常量、manifest `model_values.sites`、结果 JSON 三处锁定）：Site 33 = `445682df316df9e422f7f52d7d176decefb4f281773b2326355860da366a7ab7`（1,779 个日文件，43,824 小时行）；Site 10 = `3488ada3864abf82a8ae1e1467793a57f8820c2b8e453adc0cea2e337e8355eb`（1,775 个日文件，43,450 小时行）。
+- **选站记录与跨年峰值/铭牌比熔断结果**：
+  - 熔断规则：单年小时交流功率 `p99.9 / 铭牌(W)` 落在 `[0.3, 1.15]` 之外，或相邻年该比值相对变化 `> 30%` 即熔断拒绝（原始 1 min 探针同步检查）；熔断后换站或如实上报，**严禁靠猜测 `/100` 或 `/10000` 单位换算把数据修到能用**。
+  - 入选两站均含交流功率、POA 辐照、环境温度三类传感器且铭牌完整：
+    - **Site 33**：铭牌 `2.4 kW`；metric `ac_power=584 (W)`、`poa_irradiance=582 (W/m²)`、`ambient_temp=589 (°C)`；窗口 **2018–2022**；1 min 探针年 `p99.9/铭牌` 比 `0.959 / 0.953 / 0.951 / 0.936 / 0.947`，小时级比值 `0.929 / 0.908 / 0.921 / 0.918 / 0.908`（相邻年最大相对变化 2.26%），**熔断通过**。注：原始 1 min 非零功率中位数 ~7.2 W 是逆变器夜间待机底噪（小时均值在 POA 辐照 `<5 W/m²` 时置零处理），白天出力曲线正常。
+    - **Site 10**：铭牌 `1.12 kW`；metric `ac_power=423 (W)`、`poa_irradiance=421 (W/m²)`、`ambient_temp=428 (°C)`；窗口 **2015–2019**；1 min 探针年 `p99.9/铭牌` 比 `1.001 / 1.005 / 0.988 / 0.974 / 0.947`，小时级比值 `0.937 / 0.949 / 0.942 / 0.944 / 0.952`（相邻年最大相对变化 1.33%），**熔断通过**。
+  - **熔断实证（探测中触发熔断被淘汰的站点）**：Site 1204（铭牌 78.645 kW）2014→2015 年 1 min 峰值比从 `0.858` 降至 `0.548`（相邻年骤降 **36.2% > 30%**）且 2016 年功率全 0，熔断；Site 1200（铭牌 51.84 kW）2019 年交流功率全 0（比值 `0.000`），熔断。
+  - **Site 34 假设边界（未硬编码、未入模型）**：Site 34（容量约 13.4 kW）所谓 `ac_power_hw` 单位跳变（2018-08 前 /100、后 /10000）与 `−0.13%/年` 退化率均**仅引自单篇非同行评审诊断研究**，本仓只将其作为**待验证假设**记录于此，**未在代码中硬编码任何单位修正因子，也未将其作为事实写进模型指标**（Site 34 未入选对照站）。
+
+#### PVOD v1.0（ScienceDB，中国 10 站）：自拉取指引、MD5 校验、特征隔离与当前 blocked 卡点
+
+- **许可与引用（按更严口径执行）**：ScienceDB 原页 `https://www.scidb.cn/en/detail?dataSetId=f8f3d7af144f441795c5781497e56b62`（DOI `10.11922/sciencedb.01094`，Version **V5** / `5.0.0`）明示 **CC BY 4.0**（`https://creativecommons.org/licenses/by/4.0/`），但正文 Note 同时要求 **“only for scientific research purposes”（仅限科研用途）** 并引用 Yao et al., Solar Energy 2021。**CC BY 4.0 与科研注记并存时本仓按更严者执行：开发者自拉取 + 校验和 + 引用，不随仓镜像数据本体**。官方 zip 为 `PVODatasets_v1.0.zip`（`7,983,824` 字节），官方 MD5 为 `5cb8ebfb4cdc99973deacf1bea8bacc3`。
+- **正式引用格式**：`Yao, T., Wang, J., Wu, H., Zhang, P., Li, S., & Wang, Y. (2021). A photovoltaic power output dataset: Multi-source photovoltaic power output dataset with Python toolkit. Solar Energy, 230, 122-130. DOI: 10.1016/j.solener.2021.09.050`。官方 Python 工具包 `https://github.com/yaotc/PVODataset`（注意工具仓代码许可不等同数据集许可）。
+- **当前下载状态与卡点（blocked，未跑出 PVOD 指标、绝不合成或换源顶替）**：实测 ScienceDB 前端下载与文件 API 要求登录 token，未登录时报 `Please Login ScienceDB`，正式下载需在 ScienceDB 登录个人账号并申请 `ftp.scidb.cn:2121` 只读 FTP 账号凭据；本环境无该登录凭据。已尝试路径：官方详情页 JSON-LD 元数据与文件列表接口（成功核得官方 MD5 与大小）、前端下载接口与匿名 HTTP/FTP 路径（均被登录门槛拦截）。**人工获取步骤**：登录 ScienceDB 在页面申请 FTP 只读账号后下载 `PVODatasets_v1.0.zip` → 放到 `data/external_cache/pvod/PVODatasets_v1.0.zip`（git-ignored）→ 运行 `python scripts/fetch_pvod_external.py --zip data/external_cache/pvod/PVODatasets_v1.0.zip`，脚本先核对字节大小与 MD5 `5cb8ebfb4cdc99973deacf1bea8bacc3`，不符响亮抛错并打印指引，绝不生成合成数据。
+- **B-04 特征因果隔离与单位/时区校验（均入 `tests/test_external_validation.py` 断言）**：
+  - **只用 `lmd_*` 同址实测特征**：`nwp_*` 特征**禁用**（NWP 预报提前期未核，用作输入存在未来泄漏风险，README 明确注明未使用 `nwp_*`）；
+  - **功率单位 MW ↔ 容量 kW（1000 倍）**：站文件 `power` 列单位为 MW，`metadata.csv` 的 `Capacity` 单位为 kW，预处理统一 `power_kW = power_MW × 1000` 后计算容量因子（测试断言 `1.0 MW → 1000 kW`，若漏乘 1000 导致 1000 倍偏差立即测试失败）；
+  - **时间戳 UTC → UTC+8**：`date_time` 为 UTC 字符串，预处理统一平移 +8 小时转北京时间（测试断言 `00:00 UTC → 08:00` 与 `16:30 UTC → 次日 00:30` 跨日边界）。
+
+#### 对照指标实跑结果（主对照因果输入 vs 单列上界对照）
+
+复现生成命令：`python scripts/run_external_validation.py --pvdaq-csv-dir data/external_cache/pvdaq --out docs/external_validation_results.json`（生成文件 `docs/external_validation_results.json` 含来源 URL、SHA-256、拉取日期、站号容量、时段与样本数，verify 强制 README 下表与该文件逐字一致）。
+
+<!-- BEGIN:EXTERNAL_VALIDATION -->
+<!-- 本块由 scripts/verify_data_sources.py 根据 docs/external_validation_results.json 渲染，请勿手改 -->
+#### 主对照：仅使用预测时点可得的因果输入（提前 1 h 预测实测交流功率）
+
+输入特征：功率滞后 1/2/3 h 与 24 h 前同刻功率、过去 24 h 滚动均值、`t` 时刻实测辐照与温度（预测 `t+1` 时均已观测）、目标时刻确定性日周期/年周期正余弦。模型复用仓内 `fit_ml_models`（Ridge / RandomForest / HGB，`ModelParams` 默认参数）与 `regression_metrics`（容量归一化 `nRMSE = RMSE / 交流铭牌 × 100%`），另列持续法 `persistence_1h`（`P(t+1)=P(t)`）参照。
+
+| 站点 | 铭牌容量 (kW) | 时段 | 测试样本数 n | 模型 | MAE (kW) | RMSE (kW) | R² | nRMSE (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PVDAQ site 10 | 1.12 | 2018-09-30 ~ 2019-12-16 | 7714 | 持续法 persistence_1h | 0.0698 | 0.1272 | 0.7944 | 11.35 |
+| PVDAQ site 10 | 1.12 | 2018-09-30 ~ 2019-12-16 | 7714 | Ridge | 0.0610 | 0.0985 | 0.8766 | 8.80 |
+| PVDAQ site 10 | 1.12 | 2018-09-30 ~ 2019-12-16 | 7714 | RandomForest | 0.0356 | 0.0819 | 0.9147 | 7.31 |
+| PVDAQ site 10 | 1.12 | 2018-09-30 ~ 2019-12-16 | 7714 | HistGradientBoosting | 0.0362 | 0.0814 | 0.9157 | 7.27 |
+| PVDAQ site 33 | 2.40 | 2022-02-04 ~ 2022-12-31 | 7926 | 持续法 persistence_1h | 0.1510 | 0.2731 | 0.8153 | 11.38 |
+| PVDAQ site 33 | 2.40 | 2022-02-04 ~ 2022-12-31 | 7926 | Ridge | 0.1236 | 0.1998 | 0.9011 | 8.32 |
+| PVDAQ site 33 | 2.40 | 2022-02-04 ~ 2022-12-31 | 7926 | RandomForest | 0.0692 | 0.1604 | 0.9363 | 6.68 |
+| PVDAQ site 33 | 2.40 | 2022-02-04 ~ 2022-12-31 | 7926 | HistGradientBoosting | 0.0706 | 0.1589 | 0.9374 | 6.62 |
+
+#### 上界对照（单独列示）：事后使用目标时刻实测辐照与温度作为输入（非可事前执行预测）
+
+> 表注：下表在相同滞后特征基础上额外输入了预测时刻**尚不可得的**目标小时实测辐照/温度，仅作为模型在完美气象输入下的性能上界参照，严禁当作可执行日前/小时前预测能力。
+
+| 站点 | 铭牌容量 (kW) | 测试样本数 n | 上界模型（含未来实测辐照/温度） | MAE (kW) | RMSE (kW) | R² | nRMSE (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PVDAQ site 10 | 1.12 | 7714 | Ridge（上界） | 0.0112 | 0.0252 | 0.9919 | 2.25 |
+| PVDAQ site 10 | 1.12 | 7714 | RandomForest（上界） | 0.0110 | 0.0268 | 0.9908 | 2.40 |
+| PVDAQ site 10 | 1.12 | 7714 | HistGradientBoosting（上界） | 0.0094 | 0.0221 | 0.9938 | 1.97 |
+| PVDAQ site 33 | 2.40 | 7926 | Ridge（上界） | 0.0363 | 0.0900 | 0.9799 | 3.75 |
+| PVDAQ site 33 | 2.40 | 7926 | RandomForest（上界） | 0.0162 | 0.0602 | 0.9910 | 2.51 |
+| PVDAQ site 33 | 2.40 | 7926 | HistGradientBoosting（上界） | 0.0162 | 0.0532 | 0.9930 | 2.22 |
+
+- **PVOD 对照状态（blocked，未跑出指标、绝不合成顶替）**：`blocked`。卡点：ScienceDB 页面与 API 匿名下载要求登录（前端检查 login token，报 'Please Login ScienceDB'）；需 ScienceDB 账号申请 ftp.scidb.cn:2121 只读 FTP 凭据下载，本环境无该凭据。已尝试路径：官方详情页 JSON-LD 元数据/文件列表接口确认 MD5、ScienceDB 前端下载接口、官方 toolkit 说明。 期望官方 MD5 `5cb8ebfb4cdc99973deacf1bea8bacc3`，自拉取脚本与预处理测试见 `scripts/fetch_pvod_external.py`。
+- 结果溯源文件：`docs/external_validation_results.json`（生成脚本 `scripts/run_external_validation.py`）。
+<!-- END:EXTERNAL_VALIDATION -->
 
 ## 8. 关键技术问题与口径说明（指标对应本仓库实跑输出）
 

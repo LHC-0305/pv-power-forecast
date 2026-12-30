@@ -1,0 +1,283 @@
+{
+  "generated_by": "scripts/run_external_validation.py",
+  "generated_on": "2026-12-30",
+  "separation_note": "仓内原目标序列为物理模型参考功率（非实测 SCADA），原基准 R2 0.9392 保留不变；本文件为真实电站 SCADA（PVDAQ 实测交流功率）外部对照，口径不同，分表呈现，不可直接比较高低或混算。",
+  "datasets": {
+    "pvdaq": {
+      "status": "computed",
+      "retrieved_on": "2026-12-30",
+      "source_pages": {
+        "data_gov": "https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets",
+        "aws_registry": "https://registry.opendata.aws/oedi-data-lake/",
+        "doi": "https://doi.org/10.25984/1846021"
+      },
+      "s3_https_base": "https://oedi-data-lake.s3.amazonaws.com/",
+      "licenses": {
+        "data_gov_cc_by_4_0": {
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "aws_cc_by_3_0_us": {
+          "url": "https://creativecommons.org/licenses/by/3.0/us/"
+        }
+      },
+      "citation": "Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021). Photovoltaic Data Acquisition (PVDAQ) Public Datasets. DOE Open Energy Data Initiative (OEDI)/NREL. DOI: 10.25984/1846021",
+      "aws_attribution": "Department of Energy's Open Energy Data Initiative (OEDI) was accessed on 2026-12-30 from https://registry.opendata.aws/oedi-data-lake.",
+      "stations": {
+        "10": {
+          "station_id": "PVDAQ site 10",
+          "system_id": 10,
+          "nameplate_kw": 1.12,
+          "s3_uri_prefix": "s3://oedi-data-lake/pvdaq/parquet/pvdata/system_id=10/",
+          "csv_sha256": "3488ada3864abf82a8ae1e1467793a57f8820c2b8e453adc0cea2e337e8355eb",
+          "expected_csv_sha256": "3488ada3864abf82a8ae1e1467793a57f8820c2b8e453adc0cea2e337e8355eb",
+          "csv_sha256_match": true,
+          "total_hourly_rows": 43450,
+          "period_start": "2015-01-01 00:00:00",
+          "period_end": "2019-12-16 09:00:00",
+          "valid_samples_total": 38568,
+          "train_period": [
+            "2015-01-02 00:00:00",
+            "2018-09-30 15:00:00"
+          ],
+          "test_period": [
+            "2018-09-30 16:00:00",
+            "2019-12-16 09:00:00"
+          ],
+          "n_train": 30854,
+          "n_test": 7714,
+          "horizon_hours": 1,
+          "split_rule": "chronological first 80% train / last 20% test (no shuffle)",
+          "main_causal_metrics": {
+            "persistence_1h": {
+              "n_samples": 7714,
+              "mae_kw": 0.0698,
+              "rmse_kw": 0.1272,
+              "r2": 0.7944,
+              "nrmse_pct": 11.35
+            },
+            "ridge": {
+              "n_samples": 7714,
+              "mae_kw": 0.061,
+              "rmse_kw": 0.0985,
+              "r2": 0.8766,
+              "nrmse_pct": 8.8
+            },
+            "random_forest": {
+              "n_samples": 7714,
+              "mae_kw": 0.0356,
+              "rmse_kw": 0.0819,
+              "r2": 0.9147,
+              "nrmse_pct": 7.31
+            },
+            "hgb": {
+              "n_samples": 7714,
+              "mae_kw": 0.0362,
+              "rmse_kw": 0.0814,
+              "r2": 0.9157,
+              "nrmse_pct": 7.27
+            }
+          },
+          "upper_bound_oracle_metrics": {
+            "ridge": {
+              "n_samples": 7714,
+              "mae_kw": 0.0112,
+              "rmse_kw": 0.0252,
+              "r2": 0.9919,
+              "nrmse_pct": 2.25
+            },
+            "random_forest": {
+              "n_samples": 7714,
+              "mae_kw": 0.011,
+              "rmse_kw": 0.0268,
+              "r2": 0.9908,
+              "nrmse_pct": 2.4
+            },
+            "hgb": {
+              "n_samples": 7714,
+              "mae_kw": 0.0094,
+              "rmse_kw": 0.0221,
+              "r2": 0.9938,
+              "nrmse_pct": 1.97
+            }
+          },
+          "fuse_check": {
+            "passed": true,
+            "rule": "yearly hourly p99.9/铭牌 in [0.3, 1.15] and YoY rel change <= 30%",
+            "years": {
+              "2015": {
+                "p999_over_capacity": 0.9365,
+                "yoy_rel_change": null
+              },
+              "2016": {
+                "p999_over_capacity": 0.9489,
+                "yoy_rel_change": 0.0133
+              },
+              "2017": {
+                "p999_over_capacity": 0.9424,
+                "yoy_rel_change": 0.0069
+              },
+              "2018": {
+                "p999_over_capacity": 0.9437,
+                "yoy_rel_change": 0.0014
+              },
+              "2019": {
+                "p999_over_capacity": 0.952,
+                "yoy_rel_change": 0.0088
+              }
+            },
+            "tripped": []
+          },
+          "raw_1min_probe_p999_ratio_by_year": {
+            "2015": 1.001,
+            "2016": 1.005,
+            "2017": 0.988,
+            "2018": 0.974,
+            "2019": 0.947
+          },
+          "probe_note": "1-min raw p999/capacity ratio 0.947-1.005 across 2015-2019; nighttime values not masked in probe."
+        },
+        "33": {
+          "station_id": "PVDAQ site 33",
+          "system_id": 33,
+          "nameplate_kw": 2.4,
+          "s3_uri_prefix": "s3://oedi-data-lake/pvdaq/parquet/pvdata/system_id=33/",
+          "csv_sha256": "445682df316df9e422f7f52d7d176decefb4f281773b2326355860da366a7ab7",
+          "expected_csv_sha256": "445682df316df9e422f7f52d7d176decefb4f281773b2326355860da366a7ab7",
+          "csv_sha256_match": true,
+          "total_hourly_rows": 43824,
+          "period_start": "2018-01-01 00:00:00",
+          "period_end": "2022-12-31 23:00:00",
+          "valid_samples_total": 39629,
+          "train_period": [
+            "2018-01-02 00:00:00",
+            "2022-02-04 17:00:00"
+          ],
+          "test_period": [
+            "2022-02-04 18:00:00",
+            "2022-12-31 23:00:00"
+          ],
+          "n_train": 31703,
+          "n_test": 7926,
+          "horizon_hours": 1,
+          "split_rule": "chronological first 80% train / last 20% test (no shuffle)",
+          "main_causal_metrics": {
+            "persistence_1h": {
+              "n_samples": 7926,
+              "mae_kw": 0.151,
+              "rmse_kw": 0.2731,
+              "r2": 0.8153,
+              "nrmse_pct": 11.38
+            },
+            "ridge": {
+              "n_samples": 7926,
+              "mae_kw": 0.1236,
+              "rmse_kw": 0.1998,
+              "r2": 0.9011,
+              "nrmse_pct": 8.32
+            },
+            "random_forest": {
+              "n_samples": 7926,
+              "mae_kw": 0.0692,
+              "rmse_kw": 0.1604,
+              "r2": 0.9363,
+              "nrmse_pct": 6.68
+            },
+            "hgb": {
+              "n_samples": 7926,
+              "mae_kw": 0.0706,
+              "rmse_kw": 0.1589,
+              "r2": 0.9374,
+              "nrmse_pct": 6.62
+            }
+          },
+          "upper_bound_oracle_metrics": {
+            "ridge": {
+              "n_samples": 7926,
+              "mae_kw": 0.0363,
+              "rmse_kw": 0.09,
+              "r2": 0.9799,
+              "nrmse_pct": 3.75
+            },
+            "random_forest": {
+              "n_samples": 7926,
+              "mae_kw": 0.0162,
+              "rmse_kw": 0.0602,
+              "r2": 0.991,
+              "nrmse_pct": 2.51
+            },
+            "hgb": {
+              "n_samples": 7926,
+              "mae_kw": 0.0162,
+              "rmse_kw": 0.0532,
+              "r2": 0.993,
+              "nrmse_pct": 2.22
+            }
+          },
+          "fuse_check": {
+            "passed": true,
+            "rule": "yearly hourly p99.9/铭牌 in [0.3, 1.15] and YoY rel change <= 30%",
+            "years": {
+              "2018": {
+                "p999_over_capacity": 0.9294,
+                "yoy_rel_change": null
+              },
+              "2019": {
+                "p999_over_capacity": 0.9084,
+                "yoy_rel_change": 0.0226
+              },
+              "2020": {
+                "p999_over_capacity": 0.9206,
+                "yoy_rel_change": 0.0135
+              },
+              "2021": {
+                "p999_over_capacity": 0.9179,
+                "yoy_rel_change": 0.003
+              },
+              "2022": {
+                "p999_over_capacity": 0.9077,
+                "yoy_rel_change": 0.0111
+              }
+            },
+            "tripped": []
+          },
+          "raw_1min_probe_p999_ratio_by_year": {
+            "2018": 0.959,
+            "2019": 0.953,
+            "2020": 0.951,
+            "2021": 0.936,
+            "2022": 0.947
+          },
+          "probe_note": "1-min raw p50_nonzero ~7.2 W reflects constant nighttime inverter standby floor; daytime curve normal."
+        }
+      },
+      "tripped_selection_examples": [
+        {
+          "system_id": 1204,
+          "nameplate_kw": 78.645,
+          "window": "2012-2016",
+          "observation": "1-min p99.9/铭牌比 2014=0.858 -> 2015=0.548 (相邻年骤降 36.2% > 30%) 且 2016 年功率全 0 (比值 0.000)，触发熔断。"
+        },
+        {
+          "system_id": 1200,
+          "nameplate_kw": 51.84,
+          "window": "2015-2019",
+          "observation": "1-min p99.9/铭牌比 2015-2018 为 0.909-0.921，2019 年交流功率全 0 (比值 0.000)，触发熔断。"
+        }
+      ],
+      "site34_hypothesis_not_used": "Site 34 容量约 13.4 kW、ac_power_hw 单位跳变(2018-08 前/100 后/10000)与 -0.13%/年退化率引自单篇非同行评审诊断研究，仅作待验证假设登记，未硬编码任何单位换算，未选入对照。"
+    },
+    "pvod": {
+      "status": "blocked",
+      "metrics": null,
+      "blocker": "ScienceDB 页面与 API 匿名下载要求登录（前端检查 login token，报 'Please Login ScienceDB'）；需 ScienceDB 账号申请 ftp.scidb.cn:2121 只读 FTP 凭据下载，本环境无该凭据。已尝试路径：官方详情页 JSON-LD 元数据/文件列表接口确认 MD5、ScienceDB 前端下载接口、官方 toolkit 说明。",
+      "expected_md5": "5cb8ebfb4cdc99973deacf1bea8bacc3",
+      "expected_size_bytes": 7983824,
+      "zip_name": "PVODatasets_v1.0.zip",
+      "doi": "10.11922/sciencedb.01094",
+      "sciencedb_url": "https://www.scidb.cn/en/detail?dataSetId=f8f3d7af144f441795c5781497e56b62",
+      "version": "V5",
+      "license_note": "ScienceDB 页明示 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）与 Note 仅限科研注记并存，按更严者自拉取不镜像。",
+      "citation": "Yao, T., Wang, J., Wu, H., Zhang, P., Li, S., & Wang, Y. (2021). A photovoltaic power output dataset: Multi-source photovoltaic power output dataset with Python toolkit. Solar Energy, 230, 122-130. DOI: 10.1016/j.solener.2021.09.050"
+    }
+  }
+}

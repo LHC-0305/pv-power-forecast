@@ -10,3 +10,34 @@ attribution: "Weather data by Open-Meteo.com". Open-Meteo free API terms restric
 free API usage to non-commercial purposes; offline snapshot redistribution with
 attribution under CC BY 4.0 still applies. This project is a non-commercial open-source
 engineering demonstration.
+
+NREL PVDAQ / OEDI external validation data notice (scripts/fetch_pvdaq_external.py; no data body redistributed)
+-----------------------------------------------------------------------------------------------------------
+Data source: NREL Photovoltaic Data Acquisition (PVDAQ) Public Datasets via OEDI Data Lake.
+  DOI: 10.25984/1846021 ; S3 bucket prefix: s3://oedi-data-lake/pvdaq/parquet/ (HTTPS:
+  https://oedi-data-lake.s3.amazonaws.com/pvdaq/parquet/pvdata/).
+Dual licensing declarations on the two official portals (both apply in parallel notice; no data body bundled):
+  1) data.gov dataset page (https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets) declares CC BY 4.0:
+     https://creativecommons.org/licenses/by/4.0/
+  2) AWS Open Data Registry page for oedi-data-lake (https://registry.opendata.aws/oedi-data-lake/) declares:
+     "Creative Commons Attribution 3.0 United States License" (CC BY 3.0 US):
+     https://creativecommons.org/licenses/by/3.0/us/
+Citation (Deline et al. 2021):
+  Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021). Photovoltaic Data Acquisition (PVDAQ) Public Datasets. DOE Open Energy Data Initiative (OEDI)/NREL. DOI: 10.25984/1846021.
+AWS required attribution line:
+  Department of Energy's Open Energy Data Initiative (OEDI) was accessed on 2026-12-30 from https://registry.opendata.aws/oedi-data-lake.
+Scope: This repository ships ONLY fetch/aggregation scripts (with expected SHA-256 and cross-year peak/capacity
+fuse), result metrics JSON, and this NOTICE. Raw daily parquet files and aggregated hourly CSV files remain in
+local git-ignored cache directories and are not redistributed by this repository.
+
+PVOD v1.0 (ScienceDB) attribution & non-mirroring notice (scripts/fetch_pvod_external.py)
+---------------------------------------------------------------------------------------
+Source page: https://www.scidb.cn/en/detail?dataSetId=f8f3d7af144f441795c5781497e56b62 (DOI 10.11922/sciencedb.01094, Version V5).
+License text on ScienceDB page: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) coexisting with the page
+Note "ensure the dataset is used only for scientific research purposes" and citation requirement. Following the
+stricter combined rule, this repository does NOT mirror or redistribute PVOD data files. Users download it
+themselves from ScienceDB (requires account + FTP read-only credential on ftp.scidb.cn:2121) and verify MD5
+5cb8ebfb4cdc99973deacf1bea8bacc3 (7983824 bytes).
+Required citation:
+  Yao, T., Wang, J., Wu, H., Zhang, P., Li, S., & Wang, Y. (2021). A photovoltaic power output dataset: Multi-source photovoltaic power output dataset with Python toolkit. Solar Energy, 230, 122-130. DOI: 10.1016/j.solener.2021.09.050
+Official toolkit (code license separate from dataset): https://github.com/yaotc/PVODataset

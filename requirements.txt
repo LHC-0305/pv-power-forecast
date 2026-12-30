@@ -1,4 +1,4 @@
-numpy>=1.26,<3
+numpy>=1.26,<2.0
 pandas>=2.1,<4
 matplotlib>=3.8,<4
 openpyxl>=3.1,<4
@@ -7,3 +7,5 @@ scikit-learn>=1.7,<2
 threadpoolctl>=3.2,<4
 plotly>=5.20,<7
 streamlit>=1.40,<2
+# pyarrow 用于开发者自拉取 PVDAQ Parquet 文件的读取（外部对照脚本显式依赖）
+pyarrow>=14,<24

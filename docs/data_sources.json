@@ -78,7 +78,7 @@
       "download_method": "在线打开 OEDI 官方提交详情页 https://data.openei.org/submissions/4568 ，在页面文件列表区点击对应附件下载链接（5 个 NREL 光伏电站 SCADA 数据集附件，DOI 10.25984/1846021）",
       "verification_status": "已复核",
       "used_in_model": false,
-      "evidence_note": "已在官方原页 https://data.openei.org/submissions/4568 核到顶部 'Publicly accessible' 状态标签；该页文字为 'License' 的锚点链接 <link href=\"https://creativecommons.org/licenses/by/4.0/\" text=\"License\" /> 与 CC BY 图标指向 CC BY 4.0 官方许可文本（纯文本抽取器有时只抽取锚文本 'License' 而不显示 href URL，故特此注明可按 href 属性核验）。外部推荐候选源，未混入本仓当前光伏功率预测基准训练集。",
+      "evidence_note": "已在官方原页 https://data.openei.org/submissions/4568 核到顶部 'Publicly accessible' 状态标签；该页文字为 'License' 的锚点链接 <link href=\"https://creativecommons.org/licenses/by/4.0/\" text=\"License\" /> 与 CC BY 图标指向 CC BY 4.0 官方许可文本（纯文本抽取器有时只抽取锚文本 'License' 而不显示 href URL，故特此注明可按 href 属性核验）。外部推荐候选源，未混入本仓当前光伏功率预测基准训练集。 另注：本条目为 OpenEI 附件入口；本文真实 SCADA 对照实测采用 AWS OEDI 数据湖 PVDAQ Parquet 流，见 `pvdaq_oedi_lake_external_validation` 条目。",
       "is_point_in_time": false,
       "model_values": {}
     },
@@ -844,6 +844,106 @@
           70
         ],
         "gap_note": "默认0%官方核；10–30%为博客转引、原报告未核，整条used_in_model:false，默认0%可单独引#77默认表"
+      }
+    },
+    {
+      "id": "pvdaq_oedi_lake_external_validation",
+      "role": "external_validation",
+      "audit_pack": "external_validation",
+      "name": "NREL PVDAQ（AWS OEDI 数据湖 Parquet 流）真实 SCADA 外部对照数据集",
+      "metric_or_scope": "Site 33（铭牌 2.4 kW，2018-2022）与 Site 10（铭牌 1.12 kW，2015-2019）小时级实测交流功率与 POA 辐照/温度；开发者自拉取，不混入原基准训练",
+      "value": "自拉取小时聚合子集 SHA-256 与选站熔断锁定（2 站均过熔断）",
+      "unit": "kW（原始 W 除 1000）/ W/m² / °C",
+      "source_org": "NREL / DOE Open Energy Data Initiative (OEDI)",
+      "url": "https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets",
+      "version_or_date": "数据拉取与许可核查日期 2026-12-30（DOI 10.25984/1846021）",
+      "license": "双许可并存：data.gov 页标 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；AWS Open Data Registry 对 oedi-data-lake 标 CC BY 3.0 US（https://creativecommons.org/licenses/by/3.0/us/），NOTICE 双署名",
+      "download_method": "python scripts/fetch_pvdaq_external.py --out-dir data/external_cache/pvdaq（S3 免鉴权 HTTPS 自拉取；--verify-only 离线校验 SHA-256 与熔断），本体不入 git",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "is_point_in_time": false,
+      "evidence_note": "data.gov 页 https://catalog.data.gov/dataset/photovoltaic-data-acquisition-pvdaq-public-datasets 核到 CC BY 4.0；AWS Registry https://registry.opendata.aws/oedi-data-lake/ 核到 'Creative Commons Attribution 3.0 United States License'，访问日期 2026-12-30。引用：Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021). Photovoltaic Data Acquisition (PVDAQ) Public Datasets. DOE Open Energy Data Initiative (OEDI)/NREL. DOI: 10.25984/1846021。AWS 推荐署名：Department of Energy's Open Energy Data Initiative (OEDI) was accessed on 2026-12-30 from https://registry.opendata.aws/oedi-data-lake. 本条目角色为 external_validation（外部真实对照），不进仓内原物理参考功率基准训练集（used_in_model=false）；Site 34 单位跳变/退化率为单篇非同行评审假设，未硬编码任何单位修正。",
+      "model_values": {
+        "role": "external_validation",
+        "access_date": "2026-12-30",
+        "doi": "10.25984/1846021",
+        "licenses": {
+          "data_gov": "CC BY 4.0",
+          "aws_registry": "CC BY 3.0 US"
+        },
+        "fuse_ratio_range": [
+          0.3,
+          1.15
+        ],
+        "fuse_max_yoy_rel_change": 0.3,
+        "sites": {
+          "10": {
+            "nameplate_kw": 1.12,
+            "years": [
+              2015,
+              2016,
+              2017,
+              2018,
+              2019
+            ],
+            "ac_metric_id": 423,
+            "irr_metric_id": 421,
+            "temp_metric_id": 428,
+            "expected_csv_sha256": "3488ada3864abf82a8ae1e1467793a57f8820c2b8e453adc0cea2e337e8355eb",
+            "expected_hourly_rows": 43450
+          },
+          "33": {
+            "nameplate_kw": 2.4,
+            "years": [
+              2018,
+              2019,
+              2020,
+              2021,
+              2022
+            ],
+            "ac_metric_id": 584,
+            "irr_metric_id": 582,
+            "temp_metric_id": 589,
+            "expected_csv_sha256": "445682df316df9e422f7f52d7d176decefb4f281773b2326355860da366a7ab7",
+            "expected_hourly_rows": 43824
+          }
+        }
+      }
+    },
+    {
+      "id": "pvod_v1_scidb_external_validation",
+      "role": "external_validation",
+      "audit_pack": "external_validation",
+      "name": "PVOD v1.0 中国 10 站实测光伏功率数据集（ScienceDB，自拉取 blocked）",
+      "metric_or_scope": "中国 10 站光伏出力序列（元数据 271,968 条、15 min、UTC 时间戳、LMD 同址实测 7 特征 + NWP 7 特征）；仅允许 lmd_* 入特征",
+      "value": "官方 MD5 5cb8ebfb4cdc99973deacf1bea8bacc3，zip 7983824 B；当前下载状态 blocked（未出对照指标）",
+      "unit": "MW（`power` 列；metadata Capacity 单位为 kW，差 1000 倍）",
+      "source_org": "ScienceDB（PVOD 团队）",
+      "url": "https://www.scidb.cn/en/detail?dataSetId=f8f3d7af144f441795c5781497e56b62",
+      "version_or_date": "V5（v1.0，5.0.0；元数据核查日期 2026-12-30）",
+      "license": "ScienceDB 原页明示 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）与正文 Note「only for scientific research purposes」科研注记并存；按更严者开发者自拉取 + 校验和 + 引用，不随仓镜像本体",
+      "download_method": "需登录 ScienceDB 账号并申请 ftp.scidb.cn:2121 只读 FTP 凭据人工下载 PVODatasets_v1.0.zip，放至 data/external_cache/pvod/ 后运行 scripts/fetch_pvod_external.py --zip <路径> 校验 MD5",
+      "verification_status": "待核验",
+      "used_in_model": false,
+      "is_point_in_time": false,
+      "evidence_note": "ScienceDB 页 JSON-LD 与文件元数据核到 Version V5（5.0.0）、CC BY 4.0、官方 MD5 5cb8ebfb4cdc99973deacf1bea8bacc3 与大小 7983824 B；页面 Note 同时要求仅限科研与引用 Yao et al. Solar Energy 2021。匿名下载与未登录前端接口实测被拒（'Please Login ScienceDB'），需账号申请 FTP 只读凭据，本环境无凭据故标 blocked（本体未拉取验证故 verification_status 保持待核验），严禁合成或换源顶替。引用：Yao, T., Wang, J., Wu, H., Zhang, P., Li, S., & Wang, Y. (2021). A photovoltaic power output dataset: Multi-source photovoltaic power output dataset with Python toolkit. Solar Energy, 230, 122-130. DOI: 10.1016/j.solener.2021.09.050。",
+      "model_values": {
+        "role": "external_validation",
+        "md5": "5cb8ebfb4cdc99973deacf1bea8bacc3",
+        "size_bytes": 7983824,
+        "zip_name": "PVODatasets_v1.0.zip",
+        "dataSetId": "f8f3d7af144f441795c5781497e56b62",
+        "version": "V5",
+        "doi": "10.11922/sciencedb.01094",
+        "paper_doi": "10.1016/j.solener.2021.09.050",
+        "allowed_feature_prefix": "lmd_",
+        "disabled_feature_prefix": "nwp_",
+        "nwp_disabled_reason": "提前期未核，作输入有泄漏风险，禁用",
+        "power_unit": "MW",
+        "metadata_capacity_unit": "kW",
+        "mw_to_kw_factor": 1000,
+        "utc_offset_hours": 8,
+        "block_status": "blocked"
       }
     }
   ]

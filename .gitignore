@@ -21,6 +21,8 @@ env/
 .streamlit/secrets.toml
 data/raw/
 data/private/
+data/external_cache/
+
 
 # Generated runtime/example outputs (regenerate via scripts/ and examples/)
 data/generated/

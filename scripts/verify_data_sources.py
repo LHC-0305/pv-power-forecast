@@ -41,6 +41,14 @@ REQUIRED_FIELDS = (
 VALID_STATUS = {"已复核", "演示参数", "待核验"}
 DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")
 
+# Test count locks (collected items vs AST-defined test functions; measured via pytest --collect-only)
+_EXPECTED_PYTEST_COLLECTED = 89
+_EXPECTED_TEST_FUNCTION_DEFS = 82
+_TEST_COUNT_BEGIN = "<!-- BEGIN:TEST_COUNT -->"
+_TEST_COUNT_END = "<!-- END:TEST_COUNT -->"
+_EXT_BEGIN = "<!-- BEGIN:EXTERNAL_VALIDATION -->"
+_EXT_END = "<!-- END:EXTERNAL_VALIDATION -->"
+
 
 def load_data() -> dict:
     """读取本仓唯一来源表 JSON 文件。"""
@@ -215,6 +223,123 @@ def repo_extra_checks(data: dict) -> None:
     _pvf_rm = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "85.318" in _pvf_rm and "91.805" in _pvf_rm
 
+    check_external_validation_locks(data)
+
+
+def _count_ast_test_functions() -> int:
+    """Count test_* function definitions in tests/test_*.py via AST (unexpanded by parametrize)."""
+    import ast as _ast
+
+    total = 0
+    for f in sorted((ROOT / "tests").glob("test_*.py")):
+        tree = _ast.parse(f.read_text(encoding="utf-8"))
+        for node in _ast.walk(tree):
+            if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                total += 1
+    return total
+
+
+def render_test_count_block() -> str:
+    """Render test count declaration block separating pytest collected items from function definitions."""
+    n_defs = _count_ast_test_functions()
+    lines = [
+        _TEST_COUNT_BEGIN,
+        f"> **测试计数声明（两种口径分开，勿混用）**：`pytest --collect-only` 实测收集测试项数 **{_EXPECTED_PYTEST_COLLECTED}** 项；"
+        f"源码 AST 统计的 `test_*` 函数定义数为 **{n_defs}** 个（差值 {_EXPECTED_PYTEST_COLLECTED - n_defs} 项来自参数化 `parametrize` 展开；"
+        f"含新增外部数据校验测试 8 个函数）。全量通过数以实跑 `pytest -q` 汇总行为准。",
+        _TEST_COUNT_END,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _load_script_module(script_rel: str, alias: str):
+    """Load a scripts/*.py file as module for constant comparison."""
+    import importlib.util as _ilu
+
+    spec = _ilu.spec_from_file_location(alias, ROOT / script_rel)
+    mod = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def render_external_block_from_file() -> str:
+    """Render external validation README block from committed results JSON."""
+    import json as _json
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    mod = _load_script_module("scripts/run_external_validation.py", "run_ext_val_verify")
+    res_path = ROOT / "docs" / "external_validation_results.json"
+    assert res_path.is_file(), "缺少 docs/external_validation_results.json（须先实跑外部对照脚本生成）"
+    results = _json.loads(res_path.read_text(encoding="utf-8"))
+    return mod.render_external_validation_block(results)
+
+
+def check_external_validation_locks(data: dict) -> None:
+    """Three-way lock: scripts constants <-> manifest <-> results JSON & README blocks."""
+    by_id = {s["id"]: s for s in data["sources"]}
+    ext_items = [s for s in data["sources"] if s.get("role") == "external_validation"]
+    assert len(ext_items) == 2, f"external_validation 角色条目应恰为 2 条，实际 {len(ext_items)}"
+    for s in ext_items:
+        assert s["used_in_model"] is False, f"外部对照条目 {s['id']} 严禁 used_in_model=true"
+    assert by_id["pvdaq_oedi_lake_external_validation"]["verification_status"] == "已复核"
+    assert by_id["pvod_v1_scidb_external_validation"]["verification_status"] == "待核验"
+    assert by_id["pvod_v1_scidb_external_validation"]["used_in_model"] is False
+
+    pvod_mod = _load_script_module("scripts/fetch_pvod_external.py", "pvod_fetch_verify")
+    pvdaq_mod = _load_script_module("scripts/fetch_pvdaq_external.py", "pvdaq_fetch_verify")
+    pvod_mv = by_id["pvod_v1_scidb_external_validation"]["model_values"]
+    assert pvod_mod.PVOD_EXPECTED_MD5 == pvod_mv["md5"], "PVOD MD5 在脚本与 manifest 不一致"
+    assert pvod_mod.PVOD_EXPECTED_SIZE_BYTES == pvod_mv["size_bytes"]
+    assert pvod_mv["md5"] == "5cb8ebfb4cdc99973deacf1bea8bacc3", "PVOD 期望官方 MD5 被改动"
+    assert pvod_mv["size_bytes"] == 7983824
+    assert pvod_mv["allowed_feature_prefix"] == "lmd_" and pvod_mv["disabled_feature_prefix"] == "nwp_"
+    assert pvod_mv["mw_to_kw_factor"] == 1000 and pvod_mv["utc_offset_hours"] == 8
+
+    pv_mv = by_id["pvdaq_oedi_lake_external_validation"]["model_values"]
+    assert pv_mv["fuse_ratio_range"] == [pvdaq_mod.RATIO_MIN, pvdaq_mod.RATIO_MAX]
+    assert abs(pv_mv["fuse_max_yoy_rel_change"] - pvdaq_mod.MAX_YOY_REL_CHANGE) < 1e-12
+    assert pv_mv["licenses"] == {"data_gov": "CC BY 4.0", "aws_registry": "CC BY 3.0 US"}
+    assert set(pv_mv["sites"]) == set(pvdaq_mod.PRECONFIGURED_SITES)
+    for sk, scfg in pvdaq_mod.PRECONFIGURED_SITES.items():
+        m_site = pv_mv["sites"][sk]
+        assert m_site["expected_csv_sha256"] == scfg["expected_csv_sha256"]
+        assert m_site["nameplate_kw"] == scfg["nameplate_kw"]
+        assert m_site["years"] == scfg["years"]
+
+    import json as _json
+
+    results = _json.loads((ROOT / "docs" / "external_validation_results.json").read_text(encoding="utf-8"))
+    assert (
+        results["datasets"]["pvod"]["status"] == "blocked" and results["datasets"]["pvod"]["metrics"] is None
+    )
+    assert results["datasets"]["pvod"]["expected_md5"] == pvod_mod.PVOD_EXPECTED_MD5
+    p_st = results["datasets"]["pvdaq"]["stations"]
+    assert set(p_st) == set(pvdaq_mod.PRECONFIGURED_SITES)
+    for sk, st in p_st.items():
+        assert st["csv_sha256"] == pvdaq_mod.PRECONFIGURED_SITES[sk]["expected_csv_sha256"]
+        assert st["fuse_check"]["passed"] is True
+
+    readme_now = README_PATH.read_text(encoding="utf-8")
+    expected_ext = render_external_block_from_file()
+    assert _EXT_BEGIN in readme_now and _EXT_END in readme_now, "README 缺外部对照标记块"
+    i = readme_now.index(_EXT_BEGIN)
+    j = readme_now.index(_EXT_END, i) + len(_EXT_END)
+    assert readme_now[i:j] == expected_ext.rstrip("\n"), (
+        "README 外部对照指标与 docs/external_validation_results.json 不一致"
+    )
+    assert "0.9392" in readme_now and "非实测 SCADA" in readme_now
+    assert pvod_mod.PVOD_EXPECTED_MD5 in readme_now, "README 未写明 PVOD 官方期望 MD5"
+
+    assert _count_ast_test_functions() == _EXPECTED_TEST_FUNCTION_DEFS
+    expected_tc = render_test_count_block()
+    assert _TEST_COUNT_BEGIN in readme_now and _TEST_COUNT_END in readme_now, "README 缺测试计数声明块"
+    ti = readme_now.index(_TEST_COUNT_BEGIN)
+    tj = readme_now.index(_TEST_COUNT_END, ti) + len(_TEST_COUNT_END)
+    assert readme_now[ti:tj] == expected_tc.rstrip("\n")
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""
@@ -280,6 +405,14 @@ def main() -> None:
         assert args.anchor_h2, "--update-readme 首次插入需指定 --anchor-h2"
         text = README_PATH.read_text(encoding="utf-8")
         new_text = _replace_or_insert_block(text, render_full_block(load_data()), args.anchor_h2)
+        if _TEST_COUNT_BEGIN in new_text and _TEST_COUNT_END in new_text:
+            i = new_text.index(_TEST_COUNT_BEGIN)
+            j = new_text.index(_TEST_COUNT_END, i) + len(_TEST_COUNT_END)
+            new_text = new_text[:i] + render_test_count_block().rstrip("\n") + new_text[j:]
+        if _EXT_BEGIN in new_text and _EXT_END in new_text:
+            i = new_text.index(_EXT_BEGIN)
+            j = new_text.index(_EXT_END, i) + len(_EXT_END)
+            new_text = new_text[:i] + render_external_block_from_file().rstrip("\n") + new_text[j:]
         README_PATH.write_text(new_text, encoding="utf-8")
         print(check_all())
     elif args.online:
